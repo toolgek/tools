@@ -1,11 +1,22 @@
 const manifest = {
   id: "text-compare",
   type: "tool",
+
+  status: "alpha",
+  version: "0.1.0",
+
   name: "Text Compare",
   description: "Compare two text values.",
-  tags: ["text", "utility"],
+
+  properties: {
+    domain: "text",
+    inputs: ["string"],
+    outputs: ["string"],
+    operations: ["compare"]
+  },
+
   implementation: "./tool.js",
-  beta: true,
+
   ui: {
     inputs: [
       {

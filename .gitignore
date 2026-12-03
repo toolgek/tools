@@ -3,13 +3,14 @@
 # Dependencies
 /node_modules/
 
-# Workspace
+# Workspace & Development
 /.vscode/
+/drafts
 
 # LLMs & Agents
 /agent/
 
-# Custom developer extensions
+# Custom Ignored Extensions
 *.draft.*
 *.old.*
 *.temp.*

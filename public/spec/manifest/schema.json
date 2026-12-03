@@ -49,24 +49,24 @@
       ],
       "properties": {
         "domain": {
-          "enum": ["text", "number", "image"]
+          "enum": ["text", "math"]
         },
         "inputs": {
           "type": "array",
           "items": {
-            "enum": ["string", "number", "boolean"]
+            "enum": ["string", "number"]
           }
         },
         "outputs": {
           "type": "array",
           "items": {
-            "enum": ["string", "number", "boolean"]
+            "enum": ["string", "number"]
           }
         },
         "operations": {
           "type": "array",
           "items": {
-            "enum": ["transform", "validate", "format"]
+            "enum": ["transform", "convert"]
           }
         }
       },

@@ -12,4 +12,10 @@
 
 Run the command to validate manifests against the schema file.
 
-`npm run validate:manifest -- text-compare/manifest.js`
+`npm run validate:manifest -- {tool-domain}/{tool-id}/manifest.js`
+
+## Automatic Page Validation
+
+Run the command to validate a page against the page schema.
+
+`npm run validate:page -- {tool-domain}/{tool-id}/page.js`

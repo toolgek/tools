@@ -5,6 +5,10 @@
   "type": "module",
   "license": "MPL-2.0",
   "scripts": {
-    "validate:manifest": "node public/scripts/validate-manifest.mjs"
+    "validate:manifest": "node public/scripts/validate-manifest.mjs",
+    "validate:page": "node public/scripts/validate-page.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0"
   }
 }

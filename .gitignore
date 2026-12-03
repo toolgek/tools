@@ -5,7 +5,7 @@
 
 # Workspace & Development
 /.vscode/
-/drafts
+/development/
 
 # LLMs & Agents
 /agent/

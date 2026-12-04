@@ -22,6 +22,12 @@ Run the command to validate a tool's structure, its inputs against the manifest,
 
 `npm run validate:tool -- {tool-domain}/{tool-id}/tool.js`
 
+## Automatic Content Validation
+
+Content files are checked by a script (MDX syntax, heading hierarchy, H1 rules, duplicate headings, empty sections and required sections). The rules are described in `content/contract.md`.
+
+`npm run validate:content -- {tool-domain}/{tool-id}/content.mdx`
+
 ## Automatic Page Validation
 
 Run the command to validate a page against the page schema.

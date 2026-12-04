@@ -14,6 +14,23 @@ Run the command to validate manifests against the schema file.
 
 `npm run validate:manifest -- {tool-domain}/{tool-id}/manifest.js`
 
+## Bulk Validation
+
+Run all four validators for every tool package:
+
+`npm run validate`
+
+To validate one package, pass its directory:
+
+`npm run validate -- text/slugify`
+
+The runner discovers directories containing any package file, so incomplete packages
+are reported too. Repository infrastructure (`public`, `development`, `agent`,
+hidden directories, and `node_modules`) is excluded from automatic discovery.
+Each check is logged, all checks continue after failures, and the final summary
+includes the number of failed checks. Exit status is 0 for success, 1 for
+validation failures or missing files, and 2 for usage or execution errors.
+
 ## Automatic Tool Validation
 
 Tools are logic rather than data, so they are checked by a script instead of a schema. The rules are described in `tool/contract.md`.

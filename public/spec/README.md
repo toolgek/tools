@@ -14,6 +14,14 @@ Run the command to validate manifests against the schema file.
 
 `npm run validate:manifest -- {tool-domain}/{tool-id}/manifest.js`
 
+## Automatic Tool Validation
+
+Tools are logic rather than data, so they are checked by a script instead of a schema. The rules are described in `tool/contract.md`.
+
+Run the command to validate a tool's structure, its inputs against the manifest, and its runtime contract.
+
+`npm run validate:tool -- {tool-domain}/{tool-id}/tool.js`
+
 ## Automatic Page Validation
 
 Run the command to validate a page against the page schema.

@@ -1,0 +1,15 @@
+{
+  "tool": {
+    "name": "Générateur de slugs",
+    "description": "Convertissez du texte en slugs adaptés aux URL.",
+    "keywords": [
+      "générateur de slug",
+      "slug URL",
+      "convertisseur de texte en slug"
+    ]
+  },
+  "seo": {
+    "title": "Générateur de Slugs - Convertisseur de Texte en URL",
+    "description": "Transformez du texte en slugs propres et adaptés aux URL directement dans votre navigateur."
+  }
+}

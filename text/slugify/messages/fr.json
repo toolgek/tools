@@ -1,0 +1,11 @@
+{
+  "input": {
+    "text": "Texte"
+  },
+  "actions": {
+    "run": "Générer"
+  },
+  "output": {
+    "result": "Résultat"
+  }
+}

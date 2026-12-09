@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "identity": {
+    "id": "slugify",
+    "domain": "text",
+    "version": "0.2.0",
+    "status": "alpha"
+  },
+  "capabilities": {
+    "inputs": "string",
+    "outputs": "string",
+    "operations": "transform"
+  },
+  "resources": {
+    "implementation": "./tools.js",
+    "localization": {
+      "default": "en",
+      "locales": {
+        "en": {
+          "metadata": "./metadata/en.json",
+          "messages": "./messages/en.json",
+          "content": "./content/en.mdx"
+        },
+        "fr": {
+          "metadata": "./metadata/fr.json",
+          "messages": "./messages/fr.json",
+          "content": "./content/fr.mdx"
+        }
+      }
+    }
+  },
+  "ui": {
+    "inputs": [
+      {
+        "id": "text",
+        "component": "text-input",
+        "labelKey": "input.text"
+      }
+    ],
+    "actions": [
+      {
+        "id": "run",
+        "component": "button",
+        "action": "execute",
+        "labelKey": "actions.run"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "result",
+        "component": "output",
+        "labelKey": "output.result"
+      }
+    ]
+  }
+}

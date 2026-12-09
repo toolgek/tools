@@ -1,0 +1,16 @@
+{
+  "tool": {
+    "name": "Slugify",
+    "description": "Convert text into a URL-friendly slug.",
+    "keywords": [
+      "slug generator",
+      "URL slug generator",
+      "text to slug",
+      "slugify text"
+    ]
+  },
+  "seo": {
+    "title": "Slugify Text - Text to URL Slug Converter",
+    "description": "Convert text into clean, URL-friendly slugs. Normalize capitalization, spaces, punctuation, and special characters directly in your browser."
+  }
+}

@@ -12,7 +12,7 @@
     "operations": "transform"
   },
   "resources": {
-    "implementation": "./tools.js",
+    "implementation": "./tool.js",
     "localization": {
       "default": "en",
       "locales": {

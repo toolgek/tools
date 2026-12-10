@@ -7,9 +7,9 @@
     "status": "alpha"
   },
   "capabilities": {
-    "inputs": "string",
-    "outputs": "string",
-    "operations": "transform"
+    "inputs": ["string"],
+    "outputs": ["string"],
+    "operations": ["transform"]
   },
   "resources": {
     "implementation": "./tool.js",

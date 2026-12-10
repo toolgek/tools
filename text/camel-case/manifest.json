@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "identity": {
+    "id": "camel-case",
+    "domain": "text",
+    "version": "0.2.0",
+    "status": "alpha"
+  },
+  "capabilities": {
+    "inputs": ["string"],
+    "outputs": ["string"],
+    "operations": ["transform"]
+  },
+  "resources": {
+    "implementation": "./tool.js",
+    "localization": {
+      "default": "en",
+      "locales": {
+        "en": {
+          "metadata": "./metadata/en.json",
+          "messages": "./messages/en.json",
+          "content": "./content/en.mdx"
+        }
+      }
+    }
+  },
+  "ui": {
+    "inputs": [
+      {
+        "id": "text",
+        "component": "text-input",
+        "labelKey": "input.text"
+      }
+    ],
+    "actions": [
+      {
+        "id": "run",
+        "component": "button",
+        "action": "execute",
+        "labelKey": "actions.run"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "result",
+        "component": "output",
+        "labelKey": "output.result"
+      }
+    ]
+  }
+}

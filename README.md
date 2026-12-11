@@ -16,22 +16,20 @@
 
 </div>
 
+**`toolgek/tools` is an open-source collection of self-describing JavaScript tool packages for everyday developer tasks.**
+
+Each tool package brings together everything needed to define, implement, present, and document an individual tool. This includes its JavaScript implementation, machine-readable definition, localized metadata, interface messages, and long-form content.
+
+[toolgek.com](https://toolgek.com) is the public Toolgek platform that consumes these packages and makes the tools available through the web.
+
 > [!WARNING]
-> `@toolgek/tools` is currently in **alpha** and under active development. The structure, content, APIs, and package formats may change anytime without notice.
-
----
-
-**`toolgek/tools` is an open-source collection of self-describing JavaScript tool packages for performing everyday developer tasks.**
-
-Each tool package brings together everything needed to define, execute, present, and document a tool. This includes its implementation, machine-readable definition, localized page content, and long-form documentation.
-
-[toolgek.com](https://toolgek.com) is the public Toolgek platform that consumes these packages and makes the tools available to use through the web.
+> `toolgek/tools` is currently in **alpha** and under active development. The structure, content, APIs, and package formats may change anytime without notice.
 
 ## What is Toolgek?
 
-[toolgek.com](https://toolgek.com) is **a growing collection of simple, fast, browser-based developer utilities** for tasks such as text transformation, encoding, validation, and other everyday development work.
+[Toolgek](https://toolgek.com) is a growing collection of simple, fast, browser-based developer utilities for tasks such as text transformation, encoding, validation, and other everyday development work.
 
-The tools are designed to execute locally in the browser. Tool inputs are processed on the client rather than being sent to a server.
+The tools are designed to execute locally in the browser. Tool inputs are processed on the client rather than being sent to Toolgek servers as part of normal tool execution.
 
 The Toolgek project is split between two repositories with different responsibilities:
 
@@ -61,75 +59,114 @@ flowchart TD
     linkStyle default stroke:#5CDE73,stroke-width:1.5px,color:#5CDE73
 ```
 
-This repository contains the open-source tools themselves. The Toolgek platform provides an application, runtime, shared interface, and other functionality that loads and presents them for public use.
+This repository contains the open-source tools themselves. The Toolgek platform provides the application, runtime, shared interface, and supporting functionality required to discover, load, and present them.
 
 ## Tool packages
 
-Each directory in this repository represents a **tool package**.
+Each tool is organized as an individual package within a domain directory.
 
-A tool package is a self-contained collection of files that defines, implements, presents, and documents a tool.
+A tool package is a self-contained collection of files that defines, implements, presents, and documents a tool. Its structure separates runtime logic from presentation information and localized content while keeping everything associated with the tool together.
 
-Tools are sorted by domain under the repository root and then named by the canonical id both declared in the tools manifest.
+Packages are organized by domain under the repository root, with each package identified by its canonical ID.
 
-`manifest.json` and `tool.js` are canonical while `/metadata`, `/messages` and `/content` contain localized content using BCP 47 locale identifiers for names. Read more about each below.
+### Package structure
 
-Tool package example:
+A typical tool package looks like this:
+
+```text
+<domain>/<tool-id>/
+├── manifest.json
+├── tool.js
+├── metadata/
+│   └── en.json
+├── messages/
+│   └── en.json
+└── content/
+    └── en.mdx
+```
+
+The files and directories in a package each have a distinct responsibility. Keeping these pieces together makes each tool package self-contained, understandable, and independently versionable.
+
+### `manifest.json`
+
+The tool's authoritative, machine-readable definition.
+
+The manifest describes the package's identity, version, capabilities, resources, localization configuration, and user interface.
+
+It establishes the contract between an individual tool package and the application consuming it. The platform uses this definition to understand the tool's structure, available functionality, and how its resources should be loaded without needing to make assumptions about its implementation.
+
+### `tool.js`
+
+The tool's JavaScript implementation.
+
+This contains the logic responsible for accepting input and producing the tool's result.
+
+Implementations follow a consistent interface, allowing the platform to execute different tools through the same runtime. The implementation is independent of the platform's presentation layer.
+
+### `/metadata/`
+
+Localized information used to describe the tool.
+
+Metadata provides the descriptive information associated with a tool, such as its name, description, and other information used by the platform for presentation, discovery, and search.
+
+Each locale has its own JSON file, keeping descriptive content separate from the runtime implementation and machine-readable package definition.
+
+### `/messages/`
+
+Localized interface messages.
+
+Messages contain the text associated with a tool's interface, including labels, instructions, and other user-facing interface strings.
+
+Keeping interface messages separate makes it possible to localize a tool without changing its implementation or package definition.
+
+### `/content/`
+
+Localized, long-form content associated with the tool.
+
+Content provides educational and informational material, including explanations of what a tool does, how it works, examples, and related concepts.
+
+Content is written in MDX, allowing documentation to combine Markdown with supported components where appropriate.
+
+### Localization
+
+Tool packages support localized resources using [BCP 47](https://www.rfc-editor.org/info/rfc5646/) language tags.
+
+The manifest declares the package's default locale and any additional supported locales. A default locale is required, while additional locales can be included as the package's localized resources become available.
+
+Each locale uses matching files across the resource directories:
 
 ```text
 slugify/
 ├── manifest.json
 ├── tool.js
-├──── metadata/
-│     └── en.json
-├──── messages/
-│     └── en.json
-└──── content/
-      └── en.mdx
+├── metadata/
+│   ├── en.json
+│   └── fr.json
+├── messages/
+│   ├── en.json
+│   └── fr.json
+└── content/
+    ├── en.mdx
+    └── fr.mdx
 ```
 
-The files in a package each have a different responsibility. Keeping these pieces together makes each tool package self-contained, understandable, and independently versionable.
-
-### `manifest.json`
-
-The tool's machine-readable definition.
-
-The manifest describes information such as the tool's ID, version, UI, inputs, actions, and outputs.
-
-The Toolgek platform uses the manifest to understand how the tool should be loaded and presented without needing to know the details of its implementation.
-
-### `tool.js`
-
-The tool's implementation.
-
-This contains the JavaScript logic that accepts input and produces the tool's result.
-
-### `/metadata/`
-
-Information used to describe the tool to the browser, to the user on the page and to internal search functions or other related components. Content is separate from the tool's runtime implementation
-
-### `/messages/`
-
-Localized interface keys.
-
-### `/content/`
-
-Long-form content associated with the tool.
-
-This provides educational and informational material about the tool, including explanations of what it does, how it works, and related concepts.
+The default locale provides the resources used by the platform at runtime. Additional declared locales are validated as part of package validation, while broader multilingual runtime support will evolve independently.
 
 ## Using the Repository
 
-`@toolgek/tools` is structured as a collection of self-contained packages rather than as a traditional library with a single public API.
+`toolgek/tools` is structured as a collection of self-contained packages rather than a traditional JavaScript library with a single public API.
 
-**The repository can be used at whatever level is useful.** An individual implementation file can be used directly, a complete tool package can be copied or adapted, or the repository can be consumed as a collection by another application.
+**The repository can be used at whatever level is useful.** An individual implementation can be reused directly, a complete tool package can be copied or adapted, or the repository can be consumed as a collection by another application.
 
-### Example 1: Direct use
+### Direct use
 
-For example, `tool.js` can be used as ordinary JavaScript. All implementations follow the same shape and can be used by directly calling the function.
+Individual `tool.js` implementations are ordinary JavaScript modules and can be imported into other projects.
+
+For example, implementations follow this general pattern:
 
 ```javascript
 function toolName(value) {
-  // Tool logic Here
+  // Tool logic
   return value;
 }
 
@@ -142,11 +179,15 @@ const tool = {
 export default tool;
 ```
 
-### Example 2: Import as Dependency
+The actual input structure and expected behavior depend on the individual tool's manifest and implementation.
 
-The accompanying manifest and files can be used by another system to build its own interface or documentation around the tool.
+Using an implementation directly does not require using the Toolgek platform. However, the consuming application is responsible for providing any required inputs, context, and surrounding functionality.
 
-The Toolgek platform currently consumes the repository as an npm dependency through Git:
+### Import as a dependency
+
+The complete repository can also be consumed by another application as a Git dependency.
+
+The Toolgek platform currently consumes the repository through Git:
 
 ```json
 {
@@ -156,80 +197,103 @@ The Toolgek platform currently consumes the repository as an npm dependency thro
 }
 ```
 
-The platform pins a specific commit so that the set of available tools is reproducible. You can also use a branch, tag or...
+The platform pins a specific commit so that the collection of available tools remains reproducible between installations and deployments.
 
-After installation, the platform discovers the tool packages and uses their manifests, implementations, page information, and content as required.
+Git dependencies can also reference branches or tags when appropriate. For reproducible installations, an exact commit SHA is recommended.
 
-## Repository Structure
+After installation, an application can discover the tool packages and use their manifests, implementations, localized resources, and content according to its own requirements.
 
-### Root
+The repository does not prescribe a particular user interface or application architecture. Other projects can build their own experiences around the same packages.
 
-```text
-toolgek/tools
-        └── tool-name/
-            ├── manifest.json
-            ├── tool.js
-            ├── metadata/
-            ├── messages/
-            └── content/
-```
+## Repository structure
 
-### Public
+The repository separates individual tool packages from resources used to maintain and document the collection.
 
-Public is the only directory under the root that is not a tool package and should be ignored when being read by an application. It contains things like repo assets, documentation, scripts for validation and spec files to ensure packages conform to the expected shape and structure.
+### Tool packages
+
+Tool packages are organized by domain, with each package residing in its own directory beneath the appropriate domain:
 
 ```text
-toolgek/tools
-        └── public/
-            ├── assets/
-            │   └── en.json
-            ├── docs/
-            │   └── en.json
-            ├── scripts/
-            │   └── en.json
-            └── spec/
-                └── en.mdx
+toolgek/tools/
+├── <domain>/
+│   ├── <tool-id>/
+│   │   ├── manifest.json
+│   │   ├── tool.js
+│   │   ├── metadata/
+│   │   ├── messages/
+│   │   └── content/
+│   └── <another-tool-id>/
+│       └── ...
+└── public/
 ```
+
+The package ID is its canonical identity. Directory names and locations organize packages but do not replace the ID declared in their manifests.
+
+### Public resources
+
+`public/` is the repository-level resource directory. It is not a tool package and is excluded from tool package discovery.
+
+It contains supporting resources used by the repository itself, such as visual assets, documentation, validation scripts, and package specifications.
+
+```text
+public/
+├── assets/
+├── docs/
+├── scripts/
+└── spec/
+```
+
+Keeping these resources outside individual tool packages prevents repository-level documentation and maintenance files from being treated as tool resources.
 
 ## The Toolgek project
 
-### Toolgek's vision
+### Vision
 
-Toolgek aims to become a large collection of developer tools becoming the canocnical place to find the developer tool you need offering it in any way it can to be most useful. It aims to be fast, simple, transparent and private. Toolgek aims to be accessable, localized and never in your way.
+Toolgek aims to become a dependable place to find and use developer tools.
 
-### Why This Repository Exists
+The long-term goal is to build a broad collection of useful tools that can be accessed in different ways, depending on what works best for the task. Whether through the browser, integrations, or other future offerings, the underlying tools should remain simple, fast, and useful.
 
-The Toolgek application and its tools have different responsibilities.
+Accessibility, localization, transparency, and privacy are central to this direction. Toolgek should make useful functionality easier to access without unnecessary complexity getting in the way.
 
-The application provides:
+### Why this repository exists
 
-* Tool discovery
-* Loading and runtime execution
-* The shared user interface
-* Navigation and page structure
-* Common platform functionality
+The Toolgek platform and its tool packages have different responsibilities.
+
+The platform provides:
+
+- Tool discovery and package loading
+- Runtime execution and shared functionality
+- The common user interface
+- Navigation and page structure
+- Platform-level functionality
 
 This repository provides:
 
-* Individual tool implementations
-* Tool definitions and manifests
-* Tool page information
-* Educational and informational content
-* Versioned tool packages
+- Individual tool implementations
+- Machine-readable tool definitions
+- Localized metadata and interface messages
+- Tool-specific documentation and educational content
+- Independently versioned tool packages
 
-Keeping these responsibilities separate allows the platform and the tools to evolve independently.
+Keeping these responsibilities separate allows the platform and individual tools to evolve independently.
+
+It also makes the tools easier to inspect, reuse, maintain, and consume outside the Toolgek platform.
 
 ### Why is it open source?
 
-The tools used by [toolgek.com](https://toolgek.com) are published here so that their implementations are visible rather than hidden behind the website.
+The tools used by [toolgek.com](https://toolgek.com) are published here so that their implementations and associated resources are visible rather than hidden behind the website.
 
-Anyone can inspect the code and content, make their own assessment of how the tools work, use the repository as a learning resource, or adapt individual files and packages for their own projects.
+Anyone can inspect how a tool works, evaluate its implementation, use the repository as a learning resource, or adapt individual files and complete packages for their own projects.
 
-Publishing the tools also allows the project to contribute useful implementations and educational material to the broader developer community.
+Publishing the tools also makes their implementations and educational material available to the wider developer community, independently of the platform that originally presents them.
 
 ### The Toolgek platform
 
-The [toolgek/platform](https://github.com/toolgek/platform) is a separately licensed project from toolgek that serves toolgek/tools on the web and aims to eventually offer differnt ways to interact with toolgek tools, premium services, hosted solutions and more.
+The [Toolgek platform](https://github.com/toolgek/platform) is a separate project responsible for making the tools available through [toolgek.com](https://toolgek.com).
+
+It provides the application and shared infrastructure that consume and present the packages maintained in this repository.
+
+The platform and tools are developed as separate projects and are licensed independently. This separation also leaves room for the tools to be used through other applications and future services without depending on the Toolgek website.
 
 ## Development
 
@@ -245,21 +309,21 @@ Tool packages and the repository have separate version numbers with different pu
 
 #### Tool package versions
 
-Each tool package has its own version defined in its `manifest.js`.
+Each tool package has its own version defined in its `manifest.json`.
 
-The package version describes changes to that individual tool.
+The package version describes changes to that individual tool, allowing tools to evolve independently of the wider collection.
 
 #### Repository versions
 
-The `@toolgek/tools` repository also has its own version. The repository version describes releases of the collection as a whole.
+The `@toolgek/tools` repository also has its own version. This version describes releases of the collection as a whole, including changes to its package structure and repository conventions.
 
 The current versioning policy is:
 
-* **Patch releases** — changes to existing tools that do not introduce a breaking change to the repository structure or package format.
-* **Minor releases** — new tools or significant additions to the collection.
-* **Major releases** — breaking changes to the repository structure, package format, or other changes that require consumers to adapt.
+- **Patch releases** — Changes to existing tools that do not introduce breaking changes to the repository structure or package format.
+- **Minor releases** — New tools or significant non-breaking additions to the collection.
+- **Major releases** — Breaking changes to the repository structure, package format, or other changes that require consuming applications to adapt.
 
-Individual tool versions can therefore change independently of the repository's release version while the repository version tracks the evolution of the collection.
+Individual tool versions can therefore change independently of the repository's release version, while the repository version tracks the evolution of the collection as a whole.
 
 ## Legal
 
@@ -269,10 +333,14 @@ This repository is licensed under the [Mozilla Public License 2.0 (MPL-2.0)](htt
 
 The MPL is a file-level copyleft license. In general, modified MPL-covered files remain subject to the MPL when distributed, while larger works containing those files may be distributed under different terms, subject to the license's requirements.
 
-This allows the tools in this repository to be incorporated into larger applications without requiring the entire application to be distributed under the MPL. Changes to MPL-covered files remain subject to the license.
+This allows the tools in this repository to be incorporated into larger applications without requiring the entire application to be distributed under the MPL. Modifications to MPL-covered files remain subject to the license.
 
-### Copyright and Trademark
+See the [LICENSE](LICENSE) file for the complete license terms.
 
-The Toolgek platform's original content and materials are copyright &copy; [year] Toolgek and its contributors. The Toolgek platform is subject to its own licence and terms independent of the toolgek/tools packages.
+### Copyright and trademarks
 
-Toolgek, the Toolgek name, logo, and related brand identifiers are trademarks or service marks of their respective owners. Use of these marks does not grant permission to imply endorsement or affiliation. Add the final ownership, attribution, and permitted-use details here.
+&copy; Toolgek&trade; 2026. All rights reserved except as expressly permitted under the applicable license.
+
+The Toolgek name, logo, and associated brand identifiers are reserved project identifiers. The MPL-2.0 license does not grant permission to use Toolgek branding in a way that implies endorsement, affiliation, or official status.
+
+Use of the software and its source code is governed by the repository's license. Use of the Toolgek name and branding is separate from those software rights.

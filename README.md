@@ -9,10 +9,9 @@
 <div align="left">
 
 ![Version](https://img.shields.io/github/package-json/v/toolgek/tools?label=Version&labelColor=0A0E0A&color=5CDE73)
-![Release](https://img.shields.io/github/v/release/toolgek/tools?label=Release&labelColor=0A0E0A&color=E55CFF)
 ![License](https://img.shields.io/github/license/toolgek/tools?label=License&labelColor=0A0E0A&color=40D6FF)
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.12.0-339933?labelColor=0A0E0A&color=FFB340)
-![Last Commit](https://img.shields.io/github/last-commit/toolgek/tools?label=Last%20Commit&labelColor=0A0E0A&color=FF4F4F)
+![Last Commit](https://img.shields.io/github/last-commit/toolgek/tools?label=Last%20Commit&labelColor=0A0E0A&color=451C4D)
 
 </div>
 
@@ -23,7 +22,7 @@ Each tool package brings together everything needed to define, implement, presen
 [toolgek.com](https://toolgek.com) is the public Toolgek platform that consumes these packages and makes the tools available through the web.
 
 > [!WARNING]
-> `toolgek/tools` is currently in **alpha** and under active development. The structure, content, APIs, and package formats may change anytime without notice.
+> `toolgek/tools` is currently in **alpha** and under active development. The structure, content, APIs, and package formats may change without notice.
 
 ## What is Toolgek?
 

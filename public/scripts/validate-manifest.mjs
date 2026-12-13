@@ -13,6 +13,7 @@ const ignoredDirectories = new Set([
   'public',
   'scripts',
   'spec',
+  'drafts'
 ]);
 const usage = `Usage: node public/scripts/validate-manifest.mjs [domain | package | domain/package]
 

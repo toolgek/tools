@@ -1,0 +1,16 @@
+{
+  "tool": {
+    "name": "Number Base Converter",
+    "description": "Convert an integer between bases 2 and 36.",
+    "keywords": [
+      "number base converter",
+      "binary converter",
+      "decimal converter",
+      "hexadecimal converter"
+    ]
+  },
+  "seo": {
+    "title": "Number Base Converter",
+    "description": "Convert integers between number bases 2 and 36."
+  }
+}

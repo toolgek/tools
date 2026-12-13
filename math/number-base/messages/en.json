@@ -1,0 +1,17 @@
+{
+  "input": {
+    "number": "Number"
+  },
+  "actions": {
+    "fromBase": "From Base",
+    "toBase": "To Base",
+    "baseBinary": "2 (Binary)",
+    "baseOctal": "8 (Octal)",
+    "baseDecimal": "10 (Decimal)",
+    "baseHexadecimal": "16 (Hexadecimal)",
+    "run": "Convert"
+  },
+  "output": {
+    "result": "Output"
+  }
+}

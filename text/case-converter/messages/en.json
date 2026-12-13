@@ -1,0 +1,20 @@
+{
+  "input": {
+    "text": "Input text"
+  },
+  "actions": {
+    "camelCase": "camelCase",
+    "pascalCase": "PascalCase",
+    "snakeCase": "snake_case",
+    "screamingSnakeCase": "SCREAMING_SNAKE_CASE",
+    "kebabCase": "kebab-case",
+    "titleCase": "Title Case",
+    "sentenceCase": "Sentence case",
+    "lowercase": "lowercase",
+    "uppercase": "UPPERCASE",
+    "run": "Convert"
+  },
+  "output": {
+    "result": "Converted text"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "tool": {
+    "name": "Case Converter",
+    "description": "Convert text between camelCase, PascalCase, snake_case, kebab-case, and other common naming conventions.",
+    "keywords": [
+      "case converter",
+      "camel case converter",
+      "snake case converter",
+      "pascal case converter",
+      "kebab case converter",
+      "text transformation"
+    ]
+  },
+  "seo": {
+    "title": "Case Converter - Convert Text Between Naming Formats",
+    "description": "Convert text between camelCase, PascalCase, snake_case, kebab-case, Title Case and other common text formats."
+  }
+}

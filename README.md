@@ -80,7 +80,7 @@ A typical tool package looks like this:
 │   └── en.json
 ├── messages/
 │   └── en.json
-└── content/
+└── content/          (optional)
     └── en.mdx
 ```
 
@@ -120,7 +120,7 @@ Keeping interface messages separate makes it possible to localize a tool without
 
 ### `/content/`
 
-Localized, long-form content associated with the tool.
+Optional localized, long-form content associated with the tool.
 
 Content provides educational and informational material, including explanations of what a tool does, how it works, examples, and related concepts.
 
@@ -132,7 +132,7 @@ Tool packages support localized resources using [BCP 47](https://www.rfc-editor.
 
 The manifest declares the package's default locale and any additional supported locales. A default locale is required, while additional locales can be included as the package's localized resources become available.
 
-Each locale uses matching files across the resource directories:
+Each locale declares metadata and messages; content files and the content directory are optional:
 
 ```text
 slugify/
@@ -232,14 +232,15 @@ The package ID is its canonical identity. Directory names and locations organize
 
 `public/` is the repository-level resource directory. It is not a tool package and is excluded from tool package discovery.
 
-It contains supporting resources used by the repository itself, such as visual assets, documentation, validation scripts, and package specifications.
+It contains supporting resources used by the repository itself, such as visual assets, documentation, validation scripts, package specifications and tests.
 
 ```text
 public/
 ├── assets/
 ├── docs/
 ├── scripts/
-└── spec/
+├── spec/
+└── tests/
 ```
 
 Keeping these resources outside individual tool packages prevents repository-level documentation and maintenance files from being treated as tool resources.

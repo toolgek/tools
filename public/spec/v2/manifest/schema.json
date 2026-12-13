@@ -126,7 +126,8 @@
           "items": {
             "type": "string",
             "enum": [
-              "transform"
+              "transform",
+              "convert"
             ]
           },
           "description": "Kinds of operation the tool performs."
@@ -176,8 +177,7 @@
       "additionalProperties": false,
       "required": [
         "metadata",
-        "messages",
-        "content"
+        "messages"
       ],
       "properties": {
         "metadata": {
@@ -190,7 +190,7 @@
         },
         "content": {
           "$ref": "#/$defs/mdxResourcePath",
-          "description": "Path to locale-specific documentation and page content."
+          "description": "Optional path to locale-specific documentation and page content."
         }
       }
     },
@@ -245,7 +245,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 32,
-      "pattern": "^[a-z][a-z0-9-]*$",
+      "pattern": "^[a-z][a-zA-Z0-9-]*$",
       "description": "Unique identifier within its UI element collection."
     },
     "componentId": {
@@ -261,6 +261,32 @@
       "maxLength": 128,
       "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
       "description": "Lookup key resolved from the selected locale's messages resource."
+    },
+    "options": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value"],
+        "oneOf": [
+          { "required": ["label"] },
+          { "required": ["labelKey"] }
+        ],
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labelKey": {
+            "$ref": "#/$defs/messageKey"
+          }
+        }
+      },
+      "description": "Available selector values with either a literal label or a localized message key."
     },
     "uiInput": {
       "type": "object",
@@ -279,6 +305,9 @@
         },
         "labelKey": {
           "$ref": "#/$defs/messageKey"
+        },
+        "options": {
+          "$ref": "#/$defs/options"
         }
       }
     },
@@ -288,9 +317,13 @@
       "required": [
         "id",
         "component",
-        "action",
         "labelKey"
       ],
+      "if": {
+        "properties": { "component": { "const": "selector" } },
+        "required": ["component"]
+      },
+      "else": { "required": ["action"] },
       "properties": {
         "id": {
           "$ref": "#/$defs/uiId"
@@ -305,6 +338,9 @@
         },
         "labelKey": {
           "$ref": "#/$defs/messageKey"
+        },
+        "options": {
+          "$ref": "#/$defs/options"
         }
       }
     },

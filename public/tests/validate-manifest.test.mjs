@@ -1,0 +1,234 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { after, test } from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import Ajv2020 from 'ajv/dist/2020.js';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const fixture = mkdtempSync(path.join(repo, '.manifest-validation-test-'));
+const script = path.join(fixture, 'public', 'scripts', 'validate-manifest.mjs');
+mkdirSync(path.dirname(script), { recursive: true });
+mkdirSync(path.join(fixture, 'public', 'spec', 'v2', 'manifest'), { recursive: true });
+cpSync(path.join(repo, 'public', 'scripts', 'validate-manifest.mjs'), script);
+cpSync(
+  path.join(repo, 'public', 'spec', 'v2', 'manifest', 'schema.json'),
+  path.join(fixture, 'public', 'spec', 'v2', 'manifest', 'schema.json'),
+);
+
+const validManifest = {
+  schemaVersion: 2,
+  identity: { id: 'slugify', domain: 'text', version: '1.0.0', status: 'stable' },
+  capabilities: { inputs: ['string'], outputs: ['string'], operations: ['transform'] },
+  resources: {
+    implementation: './tool.js',
+    localization: {
+      default: 'en',
+      locales: {
+        en: { metadata: './metadata/en.json', messages: './messages/en.json', content: './content/en.mdx' },
+      },
+    },
+  },
+  ui: {
+    inputs: [],
+    actions: [{ id: 'run', component: 'button', action: 'execute', labelKey: 'actions.run' }],
+    outputs: [{ id: 'result', component: 'output', labelKey: 'output.result' }],
+  },
+};
+const readJson = (...parts) => JSON.parse(readFileSync(path.join(repo, ...parts), 'utf8'));
+const ajv = new Ajv2020({ allErrors: true });
+const validate = ajv.compile(readJson('public', 'spec', 'v2', 'manifest', 'schema.json'));
+
+function packageDirectory(domain, name, content) {
+  const directory = path.join(fixture, domain, name);
+  mkdirSync(directory, { recursive: true });
+  if (content !== undefined) writeFileSync(path.join(directory, 'manifest.json'), content);
+}
+
+packageDirectory('text', 'slugify', JSON.stringify(validManifest));
+packageDirectory('text', 'invalid', JSON.stringify({ ...validManifest, schemaVersion: 1 }));
+packageDirectory('text', 'malformed', '{');
+packageDirectory('text', 'missing');
+packageDirectory('image', 'slugify', JSON.stringify(validManifest));
+mkdirSync(path.join(fixture, 'empty'));
+after(() => rmSync(fixture, { recursive: true, force: true }));
+
+function run(...args) {
+  const result = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', cwd: fixture });
+  assert.ifError(result.error);
+  return { status: result.status, output: result.stdout + result.stderr };
+}
+
+test('validates all packages and reports schema, JSON, and missing-file errors', () => {
+  const result = run();
+  assert.equal(result.status, 1);
+  assert.match(result.output, /PASS text\/slugify\/manifest\.json/);
+  assert.match(result.output, /FAIL text\/invalid\/manifest\.json[\s\S]*\/schemaVersion must be equal to constant/);
+  assert.match(result.output, /FAIL text\/malformed\/manifest\.json/);
+  assert.match(result.output, /FAIL text\/missing\/manifest\.json/);
+  assert.match(result.output, /2 passed, 3 failed/);
+});
+
+test('selects a domain or a specific package path', () => {
+  for (const selector of ['image', 'image/slugify', 'image\\slugify']) {
+    const result = run(selector);
+    assert.equal(result.status, 0, result.output);
+    assert.match(result.output, /1 passed, 0 failed/);
+    assert.doesNotMatch(result.output, /text\/invalid/);
+  }
+  const result = run('invalid');
+  assert.equal(result.status, 1);
+  assert.match(result.output, /FAIL text\/invalid\/manifest\.json/);
+  assert.doesNotMatch(result.output, /text\/malformed/);
+  const domain = run('text');
+  assert.equal(domain.status, 1);
+  assert.match(domain.output, /1 passed, 3 failed/);
+  assert.doesNotMatch(domain.output, /image\/slugify/);
+});
+
+test('rejects ambiguous, unknown, and empty selections', () => {
+  for (const [selector, message] of [
+    ['slugify', /ambiguous.*image\/slugify.*text\/slugify/],
+    ['unknown', /No domain or package found/],
+    ['empty', /No tool packages found/],
+  ]) {
+    const result = run(selector);
+    assert.equal(result.status, 1);
+    assert.match(result.output, message);
+  }
+});
+
+test('shows usage and rejects extra arguments', () => {
+  assert.match(execFileSync(process.execPath, [script, '--help'], { encoding: 'utf8' }), /Usage:/);
+  assert.equal(run('text', 'slugify').status, 1);
+  assert.equal(run('').status, 1);
+});
+
+test('accepts multiple UI controls and optional content while validating declared resources', () => {
+  const manifest = readJson('public', 'spec', 'v2', 'manifest', 'manifest.json');
+  assert.ok(manifest.ui.inputs.length > 1);
+  assert.ok(manifest.ui.outputs.length > 1);
+  assert.equal(validate(manifest), true, JSON.stringify(validate.errors));
+
+  const noContent = structuredClone(manifest);
+  delete noContent.resources.localization.locales.fr.content;
+  assert.equal(validate(noContent), true, JSON.stringify(validate.errors));
+  noContent.resources.localization.locales.en.content = './content/en.txt';
+  assert.equal(validate(noContent), false);
+  delete noContent.resources.localization.locales.en.content;
+  delete noContent.resources.localization.locales.en.metadata;
+  assert.equal(validate(noContent), false);
+});
+
+test('validates selector options on inputs and actions without weakening other actions', () => {
+  const manifest = readJson('public', 'spec', 'v2', 'manifest', 'manifest.json');
+  const selector = manifest.ui.actions[0];
+  for (const invalid of [[], [{ value: '2' }], [{ value: 2, label: 'Binary' }]]) {
+    const copy = structuredClone(manifest);
+    copy.ui.actions[0].options = invalid;
+    assert.equal(validate(copy), false, JSON.stringify(invalid));
+  }
+  const inputSelector = structuredClone(manifest);
+  inputSelector.ui.inputs.push(selector);
+  assert.equal(validate(inputSelector), true, JSON.stringify(validate.errors));
+  delete inputSelector.ui.inputs.at(-1).options;
+  assert.equal(validate(inputSelector), true, JSON.stringify(validate.errors));
+
+  const button = structuredClone(manifest);
+  delete button.ui.actions[1].action;
+  assert.equal(validate(button), false);
+});
+
+test('migrates number-base controls, resources and behavior from the old manifest', async () => {
+  const directory = path.join(repo, 'math', 'number-base');
+  const manifest = readJson('math', 'number-base', 'manifest.json');
+  const { default: old } = await import(pathToFileURL(path.join(directory, 'manifest.js')).href);
+  const { default: tool } = await import(pathToFileURL(path.join(directory, 'tool.js')).href);
+  assert.equal(validate(manifest), true, JSON.stringify(validate.errors));
+  assert.equal(manifest.identity.domain, old.properties.domain);
+  for (const key of ['inputs', 'outputs', 'operations']) {
+    assert.deepEqual(manifest.capabilities[key], old.properties[key]);
+  }
+  assert.deepEqual(manifest.ui.inputs.map(({ id, component }) => ({ id, component })),
+    old.ui.inputs.map(({ id, component }) => ({ id, component })));
+  assert.deepEqual(manifest.ui.actions.map(({ id, component, options, action }) => ({ id, component, options, action })),
+    old.ui.actions.map(({ id, component, options, action }) => ({ id, component, options, action })));
+  assert.deepEqual(manifest.ui.outputs.map(({ id, component }) => ({ id, component })),
+    old.ui.outputs.map(({ id, component }) => ({ id, component })));
+
+  const locale = manifest.resources.localization.locales.en;
+  const messages = readJson('math', 'number-base', locale.messages);
+  const metadata = readJson('math', 'number-base', locale.metadata);
+  assert.equal(metadata.tool.name, old.name);
+  assert.equal(metadata.tool.description, old.description);
+  for (const group of ['inputs', 'actions', 'outputs']) {
+    for (const item of manifest.ui[group]) {
+      const [section, key] = item.labelKey.split('.');
+      assert.equal(messages[section][key], old.ui[group].find(({ id }) => id === item.id).label);
+    }
+  }
+  for (const [type, value] of [['metadata', metadata], ['messages', messages]]) {
+    const check = ajv.compile(readJson('public', 'spec', 'v2', type, 'schema.json'));
+    assert.equal(check(value), true, JSON.stringify(check.errors));
+  }
+  assert.equal(tool.run({ number: 'ff', fromBase: '16', toBase: '2' }), '11111111');
+});
+
+test('localized option labels allow exactly one valid label or message key', () => {
+  for (const [option, expected] of [
+    [{ value: '2', label: '2 (Binary)' }, true],
+    [{ value: '2', labelKey: 'actions.baseBinary' }, true],
+    [{ value: '2' }, false],
+    [{ value: '2', label: 'Binary', labelKey: 'actions.baseBinary' }, false],
+    [{ value: '2', labelKey: '' }, false],
+    [{ value: '2', labelKey: '2.binary' }, false],
+    [{ value: 2, labelKey: 'actions.baseBinary' }, false],
+  ]) {
+    for (const group of ['inputs', 'actions']) {
+      const manifest = structuredClone(validManifest);
+      manifest.ui[group].push({
+        id: 'base',
+        component: 'selector',
+        labelKey: 'actions.base',
+        options: [option],
+      });
+      assert.equal(validate(manifest), expected, `${group}: ${JSON.stringify(option)} ${JSON.stringify(validate.errors)}`);
+    }
+  }
+});
+
+test('localized option labels preserve number-base choices in every locale', () => {
+  const manifest = readJson('math', 'number-base', 'manifest.json');
+  const expected = new Map([
+    ['2', '2 (Binary)'],
+    ['8', '8 (Octal)'],
+    ['10', '10 (Decimal)'],
+    ['16', '16 (Hexadecimal)'],
+  ]);
+  const schemaFixture = structuredClone(validManifest);
+  schemaFixture.ui = manifest.ui;
+  assert.equal(validate(schemaFixture), true, JSON.stringify(validate.errors));
+  assert.deepEqual(manifest.ui.actions.find((item) => item.id === 'fromBase').options,
+    manifest.ui.actions.find((item) => item.id === 'toBase').options);
+  const validateMessages = ajv.compile(readJson('public', 'spec', 'v2', 'messages', 'schema.json'));
+  for (const [locale, resources] of Object.entries(manifest.resources.localization.locales)) {
+    const messages = readJson('math', 'number-base', resources.messages);
+    assert.equal(validateMessages(messages), true, JSON.stringify(validateMessages.errors));
+    for (const id of ['fromBase', 'toBase']) {
+      const options = manifest.ui.actions.find((item) => item.id === id).options;
+      assert.deepEqual(options.map((option) => option.value),
+        Array.from({ length: 35 }, (_, index) => String(index + 2)));
+      for (const option of options) {
+        assert.equal(Boolean(option.labelKey), expected.has(option.value));
+        if (option.labelKey) {
+          const [section, key] = option.labelKey.split('.');
+          assert.ok(messages[section]?.[key], `${locale}: missing ${option.labelKey}`);
+          if (locale === 'en') assert.equal(messages[section][key], expected.get(option.value));
+        } else {
+          assert.equal(option.label, option.value);
+        }
+      }
+    }
+  }
+});

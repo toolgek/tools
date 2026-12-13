@@ -41,9 +41,10 @@
     },
     "domainId": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 32,
-      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "enum": [
+        "text",
+        "math"
+      ],
       "description": "Canonical domain/category identifier using lowercase kebab-case."
     },
     "semver": {
@@ -102,7 +103,8 @@
           "items": {
             "type": "string",
             "enum": [
-              "string"
+              "string",
+              "number"
             ]
           },
           "description": "Kinds of data the tool accepts."
@@ -114,7 +116,8 @@
           "items": {
             "type": "string",
             "enum": [
-              "string"
+              "string",
+              "number"
             ]
           },
           "description": "Kinds of data the tool produces."

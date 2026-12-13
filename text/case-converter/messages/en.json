@@ -12,6 +12,7 @@
     "sentenceCase": "Sentence case",
     "lowercase": "lowercase",
     "uppercase": "UPPERCASE",
+    "format": "Format",
     "run": "Convert"
   },
   "output": {

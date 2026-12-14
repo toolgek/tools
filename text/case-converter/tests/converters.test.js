@@ -11,6 +11,11 @@ test("converts to every advertised format", () => {
     ["snake_case", "hello_world"],
     ["SCREAMING_SNAKE_CASE", "HELLO_WORLD"],
     ["kebab-case", "hello-world"],
+    ["dot.case", "hello.world"],
+    ["path/case", "hello/world"],
+    ["Train-Case", "Hello-World"],
+    ["SCREAMING-KEBAB-CASE", "HELLO-WORLD"],
+    ["flatcase", "helloworld"],
     ["Title Case", "Hello World"],
     ["Sentence case", "Hello world"],
     ["lowercase", "hello world"],
@@ -28,6 +33,7 @@ test("normalizes or preserves acronym tokens in supported formats", () => {
     camelCase: ["parseJsonData", "parseJSONData"],
     PascalCase: ["ParseJsonData", "ParseJSONData"],
     snake_case: ["parse_json_data", "parse_JSON_data"],
+    "Train-Case": ["Parse-Json-Data", "Parse-JSON-Data"],
     "Title Case": ["Parse Json Data", "Parse JSON Data"],
     "Sentence case": ["Parse json data", "Parse JSON data"],
   };
@@ -40,6 +46,29 @@ test("normalizes or preserves acronym tokens in supported formats", () => {
   assert.equal(
     convertCase("APIResponse", { format: "snake_case", acronymMode: "preserve" }),
     "API_response",
+  );
+});
+
+test("uses lowercase or uppercase word separators in the new formats", () => {
+  const expected = new Map([
+    ["dot.case", "user.profile.settings"],
+    ["path/case", "user/profile/settings"],
+    ["Train-Case", "User-Profile-Settings"],
+    ["SCREAMING-KEBAB-CASE", "USER-PROFILE-SETTINGS"],
+    ["flatcase", "userprofilesettings"],
+  ]);
+
+  for (const [format, result] of expected) {
+    assert.equal(convertCase("User Profile Settings", { format }), result, format);
+  }
+
+  assert.equal(
+    convertCase("parseJSONData", { format: "SCREAMING-KEBAB-CASE", acronymMode: "preserve" }),
+    "PARSE-JSON-DATA",
+  );
+  assert.equal(
+    convertCase("parseJSONData", { format: "dot.case", acronymMode: "preserve" }),
+    "parse.json.data",
   );
 });
 

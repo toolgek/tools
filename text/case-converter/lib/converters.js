@@ -45,6 +45,16 @@ function convertWords(words, format, acronymMode) {
       return lowerWords.join("_").toUpperCase();
     case "kebab":
       return lowerWords.join("-");
+    case "dot":
+      return lowerWords.join(".");
+    case "path":
+      return lowerWords.join("/");
+    case "train":
+      return words.map((word) => titleWord(word, acronymMode)).join("-");
+    case "screamingKebab":
+      return lowerWords.join("-").toUpperCase();
+    case "flat":
+      return lowerWords.join("");
     case "title":
       return words.map((word) => titleWord(word, acronymMode)).join(" ");
     case "sentence":

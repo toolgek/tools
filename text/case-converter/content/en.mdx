@@ -18,6 +18,11 @@ The default format is camelCase. Acronyms default to Normalize, and lines defaul
 | `parseJSONData` | camelCase | Preserve | `parseJSONData` |
 | `APIResponse` | snake_case | Preserve | `API_response` |
 | `version2Update` | kebab-case | Normalize | `version-2-update` |
+| `User Profile Settings` | dot.case | Normalize | `user.profile.settings` |
+| `User Profile Settings` | path/case | Normalize | `user/profile/settings` |
+| `User Profile Settings` | Train-Case | Normalize | `User-Profile-Settings` |
+| `User Profile Settings` | SCREAMING-KEBAB-CASE | Normalize | `USER-PROFILE-SETTINGS` |
+| `User Profile Settings` | flatcase | Normalize | `userprofilesettings` |
 | `Crème brûlée` | camelCase | Normalize | `crèmeBrûlée` |
 | `hello & goodbye` | Title Case | Normalize | `Hello Goodbye` |
 
@@ -32,6 +37,11 @@ The default format is camelCase. Acronyms default to Normalize, and lines defaul
 | snake_case | `hello_world` |
 | SCREAMING_SNAKE_CASE | `HELLO_WORLD` |
 | kebab-case | `hello-world` |
+| dot.case | `hello.world` |
+| path/case | `hello/world` |
+| Train-Case | `Hello-World` |
+| SCREAMING-KEBAB-CASE | `HELLO-WORLD` |
+| flatcase | `helloworld` |
 | Title Case | `Hello World` |
 | Sentence case | `Hello world` |
 | lowercase | `hello world` |
@@ -39,7 +49,11 @@ The default format is camelCase. Acronyms default to Normalize, and lines defaul
 
 ### Acronyms
 
-Words made of consecutive uppercase letters are treated as acronyms; the converter does not try to recognize specific initialisms. Normalize converts them to ordinary word casing, such as `XML` to `Xml` in PascalCase. Preserve keeps them uppercase in camelCase, PascalCase, snake_case, Title Case, and Sentence case. Formats that require uniform lowercase or uppercase follow that format, so acronym mode does not change kebab-case, lowercase, SCREAMING_SNAKE_CASE, or UPPERCASE.
+Words made of consecutive uppercase letters are treated as acronyms; the converter does not try to recognize specific initialisms. Normalize converts them to ordinary word casing, such as `XML` to `Xml` in PascalCase. Preserve keeps them uppercase in camelCase, PascalCase, snake_case, Train-Case, Title Case, and Sentence case. Formats that require uniform lowercase or uppercase follow that format, so acronym mode does not change kebab-case, dot.case, path/case, flatcase, lowercase, SCREAMING_SNAKE_CASE, SCREAMING-KEBAB-CASE, or UPPERCASE.
+
+### Additional naming styles
+
+dot.case separates lowercase words with periods, which suits configuration keys, translation identifiers, and property paths. path/case uses forward slashes for route segments and hierarchical identifiers. Train-Case capitalizes each word and joins them with hyphens. SCREAMING-KEBAB-CASE is the uppercase hyphenated equivalent of kebab-case. flatcase joins lowercase words without separators for compact identifiers.
 
 ### Lines and whitespace
 

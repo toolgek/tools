@@ -1,7 +1,7 @@
 {
   "tool": {
     "name": "Case Converter",
-    "description": "Convert text between camelCase, PascalCase, snake_case, kebab-case, and other common naming conventions.",
+    "description": "Convert text between common casing styles.",
     "keywords": [
       "case converter",
       "camel case converter",

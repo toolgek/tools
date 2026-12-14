@@ -7,5 +7,8 @@ export function tokenize(value) {
     return [];
   }
 
-  return normalized.split(/\s+/);
+  return Array.from(normalized.matchAll(/[\p{L}\p{M}\p{N}]+/gu), ([text]) => ({
+    text,
+    isAcronym: /^(?:\p{Lu}\p{M}*){2,}$/u.test(text),
+  }));
 }

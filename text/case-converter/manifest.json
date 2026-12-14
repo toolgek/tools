@@ -50,6 +50,24 @@
         ]
       },
       {
+        "id": "acronymMode",
+        "component": "selector",
+        "labelKey": "actions.acronymMode",
+        "options": [
+          { "value": "normalize", "labelKey": "actions.normalize" },
+          { "value": "preserve", "labelKey": "actions.preserve" }
+        ]
+      },
+      {
+        "id": "lineMode",
+        "component": "selector",
+        "labelKey": "actions.lineMode",
+        "options": [
+          { "value": "each", "labelKey": "actions.each" },
+          { "value": "combined", "labelKey": "actions.combined" }
+        ]
+      },
+      {
         "id": "run",
         "component": "button",
         "action": "execute",

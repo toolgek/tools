@@ -1,72 +1,72 @@
-import { tokenize } from "./tokenize.js";
 import { FORMATS } from "./formats.js";
+import { resolveOptions } from "./options.js";
+import { tokenize } from "./tokenize.js";
 
-function capitalize(word) {
-  return word.charAt(0).toUpperCase() + word.slice(1);
+function upperFirst(value) {
+  const [first, ...rest] = value;
+  return first === undefined ? "" : `${first.toUpperCase()}${rest.join("")}`;
 }
 
-function lower(words) {
-  return words.map(word => word.toLowerCase());
+function lowerWord(word) {
+  return word.text.toLowerCase();
 }
 
-const converters = {
-  camelCase(words) {
-    return lower(words)
-      .map((word, index) =>
-        index === 0 ? word : capitalize(word)
-      )
-      .join("");
-  },
-
-  PascalCase(words) {
-    return lower(words)
-      .map(capitalize)
-      .join("");
-  },
-
-  snake_case(words) {
-    return lower(words).join("_");
-  },
-
-  SCREAMING_SNAKE_CASE(words) {
-    return lower(words)
-      .join("_")
-      .toUpperCase();
-  },
-
-  "kebab-case"(words) {
-    return lower(words).join("-");
-  },
-
-  "Title Case"(words) {
-    return lower(words)
-      .map(capitalize)
-      .join(" ");
-  },
-
-  "Sentence case"(words) {
-    const sentence = lower(words).join(" ");
-
-    return capitalize(sentence);
-  },
-
-  lowercase(words) {
-    return lower(words).join(" ");
-  },
-
-  UPPERCASE(words) {
-    return lower(words)
-      .join(" ")
-      .toUpperCase();
-  },
-};
-
-export function convertCase(value, format) {
-  if (!FORMATS.includes(format)) {
-    throw new Error(`Unsupported case format: ${format}`);
+function titleWord(word, acronymMode) {
+  if (acronymMode === "preserve" && word.isAcronym) {
+    return word.text.toUpperCase();
   }
 
-  const words = tokenize(value);
+  return upperFirst(lowerWord(word));
+}
 
-  return converters[format](words);
+function preservedWord(word, acronymMode) {
+  return acronymMode === "preserve" && word.isAcronym
+    ? word.text.toUpperCase()
+    : lowerWord(word);
+}
+
+function convertWords(words, format, acronymMode) {
+  const lowerWords = words.map(lowerWord);
+
+  switch (format.style) {
+    case "camel":
+      return words.map((word, index) => {
+        if (acronymMode === "preserve" && word.isAcronym) {
+          return word.text.toUpperCase();
+        }
+
+        return index === 0 ? lowerWords[index] : upperFirst(lowerWords[index]);
+      }).join("");
+    case "pascal":
+      return words.map((word) => titleWord(word, acronymMode)).join("");
+    case "snake":
+      return words.map((word) => preservedWord(word, acronymMode)).join("_");
+    case "screamingSnake":
+      return lowerWords.join("_").toUpperCase();
+    case "kebab":
+      return lowerWords.join("-");
+    case "title":
+      return words.map((word) => titleWord(word, acronymMode)).join(" ");
+    case "sentence":
+      return words.map((word, index) => {
+        if (acronymMode === "preserve" && word.isAcronym) {
+          return word.text.toUpperCase();
+        }
+
+        return index === 0 ? upperFirst(lowerWords[index]) : lowerWords[index];
+      }).join(" ");
+    case "lower":
+      return lowerWords.join(" ");
+    case "upper":
+      return lowerWords.join(" ").toUpperCase();
+    default:
+      throw new Error(`Unsupported case format: ${format.id}`);
+  }
+}
+
+export function convertCase(value, suppliedOptions = {}) {
+  const options = resolveOptions(suppliedOptions);
+  const format = FORMATS.find(({ id }) => id === options.format);
+
+  return convertWords(tokenize(value), format, options.acronymMode).normalize("NFC");
 }

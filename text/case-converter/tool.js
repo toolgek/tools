@@ -1,12 +1,24 @@
-import { convertCase } from "./lib/converters.js";
-import { DEFAULT_FORMAT } from "./lib/formats.js";
+import { DEFAULT_OPTIONS } from "./lib/options.js";
+import { processLines } from "./lib/process-lines.js";
+
+function caseConverter(text, format, acronymMode, lineMode) {
+  const options = {
+    format: format ?? DEFAULT_OPTIONS.format,
+    acronymMode: acronymMode ?? DEFAULT_OPTIONS.acronymMode,
+    lineMode: lineMode ?? DEFAULT_OPTIONS.lineMode,
+  };
+
+  return processLines(text, options);
+}
 
 const tool = {
   run(input = {}) {
-    const text = input.text ?? "";
-    const format = input.format ?? DEFAULT_FORMAT;
-
-    return convertCase(text, format);
+    return caseConverter(
+      input.text ?? "",
+      input.format,
+      input.acronymMode,
+      input.lineMode,
+    );
   },
 };
 

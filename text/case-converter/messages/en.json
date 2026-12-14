@@ -13,6 +13,12 @@
     "lowercase": "lowercase",
     "uppercase": "UPPERCASE",
     "format": "Format",
+    "acronymMode": "Acronyms",
+    "normalize": "Normalize acronyms",
+    "preserve": "Preserve acronyms",
+    "lineMode": "Process lines",
+    "each": "Each line independently",
+    "combined": "Combine all lines",
     "run": "Convert"
   },
   "output": {

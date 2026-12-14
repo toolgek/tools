@@ -140,6 +140,17 @@ test('validates selector options on inputs and actions without weakening other a
   assert.equal(validate(button), false);
 });
 
+test('accepts search-selector actions and preserves their declared order', () => {
+  const manifest = readJson('text', 'case-converter', 'manifest.json');
+  assert.equal(validate(manifest), true, JSON.stringify(validate.errors));
+  assert.deepEqual(
+    manifest.ui.actions.map(({ id }) => id),
+    ['format', 'acronymMode', 'lineMode', 'run'],
+  );
+  assert.equal(manifest.ui.actions[0].component, 'search-selector');
+  assert.equal('action' in manifest.ui.actions[0], false);
+});
+
 test('migrates number-base controls, resources and behavior from the old manifest', async () => {
   const directory = path.join(repo, 'math', 'number-base');
   const manifest = readJson('math', 'number-base', 'manifest.json');

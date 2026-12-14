@@ -323,7 +323,7 @@
         "labelKey"
       ],
       "if": {
-        "properties": { "component": { "const": "selector" } },
+        "properties": { "component": { "enum": ["selector", "search-selector"] } },
         "required": ["component"]
       },
       "else": { "required": ["action"] },

@@ -1,15 +1,15 @@
 {
   "tool": {
-    "name": "<tool-name>",
-    "description": "<tool-description>",
+    "name": "",
+    "description": "",
     "keywords": [
-      "<keyword>",
-      "<keyword>",
-      "<keyword>"
+      "",
+      "",
+      ""
     ]
   },
   "seo": {
-    "title": "<seo-title>",
-    "description": "<seo-description>"
+    "title": "",
+    "description": ""
   }
 }

@@ -1,12 +1,12 @@
 {
   "input": {
-    "text": "<input-label>"
+    "text": ""
   },
   "actions": {
-    "run": "<action-label>",
-    "optionLabel": "<optional-selector-option-label>"
+    "run": "",
+    "optionLabel": ""
   },
   "output": {
-    "result": "<output-label>"
+    "result": ""
   }
 }

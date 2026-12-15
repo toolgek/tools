@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "identity": {
+    "id": "",
+    "domain": "",
+    "version": "",
+    "status": ""
+  },
+  "capabilities": {
+    "inputs": [""],
+    "outputs": ["", ""],
+    "operations": ["", "", ""]
+  },
+  "resources": {
+    "implementation": "./tool.js",
+    "localization": {
+      "default": "en",
+      "locales": {
+        "en": {
+          "metadata": "./metadata/en.json",
+          "messages": "./messages/en.json",
+          "content": "./content/en.mdx"
+        },
+        "fr": {
+          "metadata": "./metadata/fr.json",
+          "messages": "./messages/fr.json",
+          "content": "./content/fr.mdx"
+        }
+      }
+    }
+  },
+  "ui": {
+    "inputs": [
+      {
+        "id": "",
+        "component": "",
+        "labelKey": ""
+      },
+      {
+        "id": "",
+        "component": "",
+        "labelKey": ""
+      }
+    ],
+    "actions": [
+      {
+        "id": "",
+        "component": "",
+        "labelKey": "",
+        "options": [
+          { "value": "", "labelKey": "" },
+          { "value": "", "labelKey": "" },
+          { "value": "", "labelKey": "" }
+        ]
+      },
+      {
+        "id": "",
+        "component": "",
+        "labelKey": "",
+        "options": [
+          { "value": "", "labelKey": "" },
+          { "value": "", "labelKey": "" }
+        ]
+      },
+      {
+        "id": "",
+        "component": "",
+        "action": "",
+        "labelKey": ""
+      }
+    ],
+    "outputs": [
+      {
+        "id": "",
+        "component": "",
+        "labelKey": ""
+      },
+      {
+        "id": "",
+        "component": "",
+        "labelKey": ""
+      }
+    ]
+  }
+}

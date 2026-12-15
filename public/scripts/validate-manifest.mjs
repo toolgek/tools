@@ -8,12 +8,9 @@ import Ajv2020 from 'ajv/dist/2020.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ignoredDirectories = new Set([
   'agent',
-  'development',
+  'dev',
   'node_modules',
-  'public',
-  'scripts',
-  'spec',
-  'drafts'
+  'public'
 ]);
 const usage = `Usage: node public/scripts/validate-manifest.mjs [domain | package | domain/package]
 

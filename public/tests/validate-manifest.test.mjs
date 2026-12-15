@@ -51,6 +51,8 @@ packageDirectory('text', 'invalid', JSON.stringify({ ...validManifest, schemaVer
 packageDirectory('text', 'malformed', '{');
 packageDirectory('text', 'missing');
 packageDirectory('image', 'slugify', JSON.stringify(validManifest));
+packageDirectory('drafts', 'experimental', JSON.stringify(validManifest));
+packageDirectory('drafts', 'incomplete');
 mkdirSync(path.join(fixture, 'empty'));
 after(() => rmSync(fixture, { recursive: true, force: true }));
 
@@ -67,11 +69,13 @@ test('validates all packages and reports schema, JSON, and missing-file errors',
   assert.match(result.output, /FAIL text\/invalid\/manifest\.json[\s\S]*\/schemaVersion must be equal to constant/);
   assert.match(result.output, /FAIL text\/malformed\/manifest\.json/);
   assert.match(result.output, /FAIL text\/missing\/manifest\.json/);
-  assert.match(result.output, /2 passed, 3 failed/);
+  assert.match(result.output, /PASS drafts\/experimental\/manifest\.json/);
+  assert.match(result.output, /FAIL drafts\/incomplete\/manifest\.json/);
+  assert.match(result.output, /3 passed, 4 failed/);
 });
 
 test('selects a domain or a specific package path', () => {
-  for (const selector of ['image', 'image/slugify', 'image\\slugify']) {
+  for (const selector of ['image', 'image/slugify', 'image\\slugify', 'drafts/experimental']) {
     const result = run(selector);
     assert.equal(result.status, 0, result.output);
     assert.match(result.output, /1 passed, 0 failed/);
@@ -85,6 +89,10 @@ test('selects a domain or a specific package path', () => {
   assert.equal(domain.status, 1);
   assert.match(domain.output, /1 passed, 3 failed/);
   assert.doesNotMatch(domain.output, /image\/slugify/);
+  const drafts = run('drafts');
+  assert.equal(drafts.status, 1);
+  assert.match(drafts.output, /1 passed, 1 failed/);
+  assert.match(drafts.output, /FAIL drafts\/incomplete\/manifest\.json/);
 });
 
 test('rejects ambiguous, unknown, and empty selections', () => {

@@ -1,17 +1,10 @@
 import { readFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import path from "node:path";
 import { toString } from "mdast-util-to-string";
 import remarkMdx from "remark-mdx";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
-
-const contentPath = process.argv[2];
-
-if (!contentPath) {
-  console.error("Usage: node public/scripts/validate-content.mjs <content.mdx>");
-  process.exit(2);
-}
+import { resourcePath, validateLocalized } from "./lib/validate-localized.mjs";
 
 function line(node) {
   return node.position?.start.line ?? "?";
@@ -34,6 +27,10 @@ function collectHeadings(tree) {
 }
 
 function checkHierarchy(headings, errors) {
+  if (headings.length === 0) {
+    errors.push("the file must contain at least one H2 heading.");
+    return;
+  }
   const h1s = headings.filter((heading) => heading.depth === 1);
   for (const heading of h1s) {
     errors.push(`line ${heading.line} — H1 "${heading.text}" is not allowed; the page title is rendered elsewhere.`);
@@ -146,43 +143,47 @@ function checkRequiredSections(tree, headings, toolName, errors) {
   }
 }
 
-try {
-  const absolutePath = resolve(contentPath);
-  const source = await readFile(absolutePath, "utf8");
+async function validateContent(source, { directory, locales, fileLabel }) {
   const errors = [];
-
   let tree;
   try {
     tree = unified().use(remarkParse).use(remarkMdx).parse(source);
   } catch (error) {
-    console.error(`\nContent validation failed: 1 error(s)\n\n  1. MDX syntax — ${error.message}\n`);
-    process.exit(1);
-  }
-
-  let toolName = null;
-  try {
-    const manifestUrl = pathToFileURL(join(dirname(absolutePath), "manifest.js")).href;
-    toolName = (await import(manifestUrl)).default.name;
-  } catch {
-    console.warn("manifest.js could not be loaded next to content.mdx; tool name checks are relaxed.");
+    return [`MDX syntax — ${error.message}`];
   }
 
   const headings = collectHeadings(tree);
-
   checkHierarchy(headings, errors);
   checkHeadingText(headings, errors);
   checkEmptySections(tree, headings, errors);
-  checkRequiredSections(tree, headings, toolName, errors);
 
-  if (errors.length > 0) {
-    console.error(`\nContent validation failed: ${errors.length} error(s)\n`);
-    errors.forEach((error, index) => console.error(`  ${index + 1}. ${error}`));
-    console.error("\nFix these issues and run validation again.\n");
-    process.exitCode = 1;
-  } else {
-    console.log("\nContent validation passed.\n");
+  if (!locales.length) {
+    console.log(`  INFO ${fileLabel}: no declared locale; checking structure only.`);
   }
-} catch (error) {
-  console.error("\nValidation could not run:", error.message, "\n");
-  process.exitCode = 2;
+  for (const { locale, resources } of locales) {
+    if (!/^en(?:-|$)/i.test(locale)) continue;
+    const metadataPath = resourcePath(resources.metadata, ".json");
+    if (!metadataPath) {
+      errors.push(`locale "${locale}" — invalid metadata path in manifest.json.`);
+      continue;
+    }
+    let name;
+    try {
+      const metadata = JSON.parse(await readFile(path.join(directory, metadataPath), "utf8"));
+      name = metadata?.tool?.name;
+      if (typeof name !== "string" || !name.trim()) throw new Error("tool.name must be a nonempty string.");
+    } catch (error) {
+      errors.push(`locale "${locale}" — could not read tool name from ${metadataPath.split(path.sep).join("/")}: ${error.message}`);
+      continue;
+    }
+    const localeErrors = [];
+    checkRequiredSections(tree, headings, name, localeErrors);
+    for (const error of localeErrors) errors.push(`locale "${locale}" — ${error}`);
+  }
+  return errors;
 }
+
+validateLocalized("content", { extension: ".mdx", optional: true, validate: validateContent }).catch((error) => {
+  console.error(`Content validation failed: ${error.message}`);
+  process.exitCode = 1;
+});

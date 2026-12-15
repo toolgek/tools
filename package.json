@@ -5,9 +5,13 @@
   "type": "module",
   "license": "MPL-2.0",
   "scripts": {
-    "validate:content": "node public/scripts/validate-content.mjs",
+    "validate": "node public/scripts/validate-repository.mjs",
+    "validate:repository": "node public/scripts/validate-repository.mjs",
     "validate:manifest": "node public/scripts/validate-manifest.mjs",
-    "validate:tool": "node public/scripts/validate-tool.mjs"
+    "validate:tool": "node public/scripts/validate-tool.mjs",
+    "validate:metadata": "node public/scripts/validate-metadata.mjs",
+    "validate:messages": "node public/scripts/validate-messages.mjs",
+    "validate:content": "node public/scripts/validate-content.mjs"
   },
   "devDependencies": {
     "acorn": "^8.19.0",

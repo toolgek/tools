@@ -1,6 +1,6 @@
 # Toolgek Content.mdx Contract
 
-This contract describes the structure every content.mdx must follow, for both humans and agents adding new content files. Only the structure is enforced; the wording and the optional explanatory sections are free.
+This contract describes the structure of each optional localized content MDX file. Only the structure is enforced; the wording and the optional explanatory sections are free.
 
 The rules are enforced by `public/scripts/validate-content.mjs`.
 
@@ -23,7 +23,9 @@ The rules are enforced by `public/scripts/validate-content.mjs`.
 
 ## Required Sections
 
-Required sections are H2 headings, in this order, with other H2 sections allowed in between:
+For English locales, required sections are H2 headings, in this order, with
+other H2 sections allowed in between. The tool name comes from the locale's
+`metadata.tool.name`:
 
 | Section | Heading | Position |
 | --- | --- | --- |
@@ -33,3 +35,8 @@ Required sections are H2 headings, in this order, with other H2 sections allowed
 | FAQ | `Frequently Asked Questions` | Last |
 
 The FAQ contains at least one H3 question, each with an answer.
+
+For other locales, and for files not referenced by a manifest locale, the
+validator checks syntax, heading structure, uniqueness, and nonempty sections
+without requiring English section names. Each content file must have at least
+one H2 heading.

@@ -6,7 +6,7 @@ The rules are enforced by `public/scripts/validate-tool.mjs`.
 
 ## Structure
 
-- The tool logic lives in a top-level function named after the manifest `id` in camelCase (`number-base` → `numberBase`).
+- The tool logic lives in a top-level function named after `manifest.identity.id` in camelCase (`number-base` → `numberBase`).
 - Helper functions and constants are allowed. All function names must be camelCase.
 - The file declares `const tool = { run(input = {}) { ... } };` with `run` as its only member.
 - `run` has exactly the signature `run(input = {})`.
@@ -22,4 +22,10 @@ The rules are enforced by `public/scripts/validate-tool.mjs`.
 ## Behavior
 
 - `run()` with no arguments either returns a value or throws an `Error` with a user-facing message.
-- The returned value type is one of `manifest.properties.outputs`.
+- The returned value type is one of `manifest.capabilities.outputs`.
+
+The validator checks the template's exported object and method shape, function
+name, input references, and the result of calling `run()` without arguments.
+It cannot establish that defaults are documented or verify behavior for every
+possible input; those require review and tool-specific tests. Validation imports
+and executes each selected tool.

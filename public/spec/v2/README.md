@@ -1,6 +1,6 @@
 # Toolgek Tool Specification
 
-## V2 manifest
+## V2 package format
 
 Each locale requires metadata and messages; content is optional, so a package
 does not need a content directory. UI inputs and outputs are ordered arrays
@@ -20,47 +20,86 @@ See `manifest/manifest.json` for an example.
 | ------------------ | --------------------------------------------------------------------------------------- |
 | `contract.md`      | Human/LLM explanation of what a valid manifest means and how its parts work             |
 | `schema.json`      | Machine-enforceable definition of valid manifest structure and values                   |
-| `template.js`      | Generation scaffold showing an LLM where and how to populate the manifest (human readable template for easier file creation and a starting place for creators)               |
+| `template.ext`      | Generation scaffold showing an LLM where and how to populate the manifest (human readable template for easier file creation and a starting place for creators)               |
 
-## Automatic Manifest Validation
+## Targeted Validation
 
-Run the command to validate manifests against the schema file.
+Run the following commands to validate package files against the repository spec files.
 
-`npm run validate:manifest -- {tool-domain}/{tool-id}/manifest.js`
+| Validation Target Options |
+| --- |
+| content |
+| manifest |
+| messages |
+| metadata |
+| repository |
+| tool |
 
-## Bulk Validation
+| Validation Options | Validation Action |
+| --- | --- |
+| npm run validate:{target} | Validate the target file of all packages in the repository |
+| npm run validate:{target} -- {domain} | Validate all packages under a specific domain |
+| npm run validate:{target} -- {tool-id} | Validate a specific package by tool ID |
+| npm run validate:{target} -- {domain}/{tool-id} | Select a package by domain and ID |
 
-Run all four validators for every tool package:
+### Repository Validation
 
-`npm run validate`
+Run all five validators and display their output, diagnostics, and a combined
+summary with package counts for each validator. All validators run even if one
+fails. A warning does not fail the run. Use `npm run validate` or
+`npm run validate:repository` for all packages, or pass the same selector as
+above, for example `npm run validate -- text/slugify`.
 
-To validate one package, pass its directory:
+### Automatic Manifest Validation
 
-`npm run validate -- text/slugify`
+The rules are described in `tool/contract.md`.
 
-The runner discovers directories containing any package file, so incomplete packages
-are reported too. Repository infrastructure (`public`, `development`, `agent`,
-hidden directories, and `node_modules`) is excluded from automatic discovery.
-Each check is logged, all checks continue after failures, and the final summary
-includes the number of failed checks. Exit status is 0 for success, 1 for
-validation failures or missing files, and 2 for usage or execution errors.
+`npm run validate:manifest -- case-converter`
 
-## Automatic Tool Validation
+### Automatic Content Validation
+
+Validate regular MDX files recursively in a package's `content` directory and
+content files declared in the manifest. Content is optional, but a declared file
+must exist. A package without content produces a warning, not a failure.
+All files receive structural checks; English locale files also
+require the named sections in `content/contract.md`, using the corresponding
+locale's metadata name. Files without a declared locale receive structural
+checks only.
+
+`npm run validate:content -- case-converter`
+
+### Automatic Messages Validation
+
+Validate regular JSON files recursively in a package's `messages` directory and the message
+files declared for each locale in its manifest against `messages/schema.json`.
+Missing or invalid manifests and message files are reported.
+
+`npm run validate:messages -- case-converter`
+
+### Automatic Metadata Validation
+
+Validate regular JSON files recursively in a package's `metadata` directory and
+the metadata files declared for each locale in its manifest against
+`metadata/schema.json`. Missing or invalid manifests and metadata files are reported.
+
+`npm run validate:metadata -- case-converter`
+
+### Automatic Tool Validation
 
 Tools are logic rather than data, so they are checked by a script instead of a schema. The rules are described in `tool/contract.md`.
 
-Run the command to validate a tool's structure, its inputs against the manifest, and its runtime contract.
+Run the command to validate a tool's structure, its inputs against the manifest, and its no-input runtime behavior. The validator imports and executes the selected tools.
 
-`npm run validate:tool -- {tool-domain}/{tool-id}/tool.js`
+`npm run validate:tool -- case-converter`
 
-## Automatic Content Validation
+## Script Behavior
 
-Content files are checked by a script (MDX syntax, heading hierarchy, H1 rules, duplicate headings, empty sections and required sections). The rules are described in `content/contract.md`.
-
-`npm run validate:content -- {tool-domain}/{tool-id}/content.mdx`
-
-## Automatic Page Validation
-
-Run the command to validate a page against the page schema.
-
-`npm run validate:page -- {tool-domain}/{tool-id}/page.js`
+Tool validation discovers directories containing package files or resource
+directories, so incomplete packages are reported too. Packages under `drafts`
+are included in all validators, even when empty, and checked using the same
+rules as other packages. Repository infrastructure (`public`, `dev`, `agent`, hidden
+directories, and `node_modules`) is excluded from automatic discovery. A duplicate tool ID
+requires the domain-qualified selector. Each package is logged, validation
+continues after failures, and the summary includes the number of failed
+packages. Exit status is 0 for success and 1 for validation, usage, or execution
+errors.

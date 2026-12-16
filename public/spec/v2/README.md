@@ -62,33 +62,25 @@ discrepancy and seek direction.
 
 ## Validation
 
-With repository dependencies installed, run from the repository root:
+With repository dependencies installed, run from the repository root to validate package files against the repository v2 spec:
+
+### Validation Script Options
 
 ```sh
-npm run validate                       # all packages
-npm run validate -- text/slugify       # one domain/package
-npm run validate:manifest -- slugify  # one validator for a package name
+npm run validate:{target} # Validate the target file of all packages in the repository
+npm run validate:{target} -- {domain} # Validate all packages under a specific domain
+npm run validate:{target} -- {tool-id} # Validate a specific package by tool ID
+npm run validate:{target} -- {domain}/{tool-id} # Select a package by domain and ID
 ```
 
-## Validation
+#### Validation Targets
 
-Run the following commands to validate package files against the repository spec files.
-
-| Validation Options | Validation Action |
-| --- | --- |
-| npm run validate:{target} | Validate the target file of all packages in the repository |
-| npm run validate:{target} -- {domain} | Validate all packages under a specific domain |
-| npm run validate:{target} -- {tool-id} | Validate a specific package by tool ID |
-| npm run validate:{target} -- {domain}/{tool-id} | Select a package by domain and ID |
-
-| Validation Target Options |
-| --- |
-| content |
-| manifest |
-| messages |
-| metadata |
-| repository |
-| tool |
+- content
+- manifest
+- messages
+- metadata
+- repository
+- tool
 
 `npm run validate:repository` is equivalent to `npm run validate`. Each
 targeted validator also accepts a domain, package directory name, or

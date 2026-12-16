@@ -43,7 +43,8 @@
       "type": "string",
       "enum": [
         "text",
-        "math"
+        "math",
+        "encoding"
       ],
       "description": "Canonical domain/category identifier using lowercase kebab-case."
     },

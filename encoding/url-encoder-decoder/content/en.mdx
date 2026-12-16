@@ -1,0 +1,59 @@
+## How to use URL Encoder & Decoder
+
+1. Enter text or a URI in the input field.
+2. Choose Encode or Decode.
+3. Choose URL component, full URI, or HTML form encoding.
+4. Select Execute to produce the result.
+5. Copy the processed result from the output field.
+
+The result depends on both the selected operation and encoding mode.
+
+## Examples
+
+| Input | Operation | Mode | Result |
+|---|---|---|---|
+| `hello world` | Encode | URL component | `hello%20world` |
+| `hello%20world` | Decode | URL component | `hello world` |
+| `https://example.com/a b` | Encode | Full URI | `https://example.com/a%20b` |
+| `https://example.com/a%20b` | Decode | Full URI | `https://example.com/a b` |
+| `hello world` | Encode | HTML form | `hello+world` |
+| `hello+world` | Decode | HTML form | `hello world` |
+| `café 日本語` | Encode | URL component | `caf%C3%A9%20%E6%97%A5%E6%9C%AC%E8%AA%9E` |
+
+## How URL Encoder & Decoder handles input
+
+### Encoding modes
+
+| Mode | Purpose | Handling |
+|---|---|---|
+| URL component | Encode one value such as a query parameter | Escapes reserved characters, including `/`, `?`, `&`, `=`, `#`, `:`, and `%` |
+| Full URI | Encode or decode a complete URI | Preserves structural URI delimiters such as `:`, `/`, `?`, `&`, `=`, and `#` |
+| HTML form | Encode individual values in application/x-www-form-urlencoded form data | Uses `+` for spaces and escapes characters such as `&`, `=`, and literal `+` |
+
+URL component encoding escapes reserved characters with percent escapes. Full URI encoding retains the characters that give a URI its structure. HTML form encoding follows URLSearchParams conventions and represents spaces as plus signs.
+
+### Repeated encoding and decoding
+
+Encoding text more than once adds another percent escape layer. For example, component encoding `hello%20world` first produces `hello%2520world`, while decoding `hello%2520world` returns `hello%20world`. Decode only the layers you intend to remove.
+
+Percent decoding errors occur when a sequence is malformed or incomplete, such as `%ZZ` or `%2`, or when an escape sequence does not form valid UTF-8. This tool reports those errors instead of silently repairing them.
+
+URL encoding is separate from URL validation. Encoding makes characters representable in a URL; it does not verify that a host exists, a URI is structurally valid, or a decoded value is safe in its destination context.
+
+## Frequently Asked Questions
+
+### What is the difference between `%20` and `+`?
+
+`%20` is a percent-escaped space used in URL components and full URIs. `+` represents a space in application/x-www-form-urlencoded HTML form values, so form decoding converts plus signs to spaces.
+
+### When should I use each mode?
+
+Use URL component mode for a standalone query or path value, full URI mode for a complete web address, and HTML form mode for values submitted in form-style data.
+
+### How are Unicode characters handled?
+
+Unicode text is encoded using JavaScript's native UTF-8 percent-encoding behavior. Ordinary accented and non-Latin characters are supported. Incomplete Unicode surrogate sequences are rejected.
+
+### Does decoding preserve reserved characters?
+
+It depends on the mode. Component decoding decodes reserved-character escapes such as `%2F`. Full URI decoding follows native URI rules and may preserve some reserved structural delimiters. Form decoding treats plus as space and percent escapes through form-value semantics.

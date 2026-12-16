@@ -1,0 +1,17 @@
+{
+  "tool": {
+    "name": "URL Encoder & Decoder",
+    "description": "Encode and decode URL components, full URIs, and HTML form values.",
+    "keywords": [
+      "url encoding",
+      "url decoding",
+      "percent encoding",
+      "uri encoding",
+      "form encoding"
+    ]
+  },
+  "seo": {
+    "title": "URL Encoder & Decoder",
+    "description": "Encode or decode URL components, full URIs, and application/x-www-form-urlencoded values in your browser."
+  }
+}

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import tool from '../../math/number-base/tool.js';
+import tool from '../../../math/number-base/tool.js';
 
-const manifest = JSON.parse(readFileSync(new URL('../../math/number-base/manifest.json', import.meta.url), 'utf8'));
+const manifest = JSON.parse(readFileSync(new URL('../../../math/number-base/manifest.json', import.meta.url), 'utf8'));
 
 test('declares and returns string representations for converted numbers', () => {
   for (const [input, expected] of [

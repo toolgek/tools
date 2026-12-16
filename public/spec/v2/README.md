@@ -12,7 +12,8 @@ The platform resolves option `labelKey` values from locale messages in the same
 way as control labels; selectors may share message keys.
 Selectors in actions do not require an `action`; other actions require
 `"action": "execute"`. UI IDs may use camelCase to match implementation inputs.
-See `manifest/manifest.json` for an example.
+The implementation resource must be `./tool.js`.
+See [case-converter's manifest](../../../text/case-converter/manifest.json) for an example.
 
 ## File Structure
 
@@ -52,7 +53,10 @@ above, for example `npm run validate -- text/slugify`.
 
 ### Automatic Manifest Validation
 
-The rules are described in `tool/contract.md`.
+Validate the manifest against `manifest/schema.json` and check its tool ID for
+duplicates across all readable repository manifests, including drafts. Targeted
+runs report collisions with packages outside the selection; unreadable
+unselected manifests produce warnings because their IDs cannot be checked.
 
 `npm run validate:manifest -- case-converter`
 
@@ -72,7 +76,8 @@ checks only.
 
 Validate regular JSON files recursively in a package's `messages` directory and the message
 files declared for each locale in its manifest against `messages/schema.json`.
-Missing or invalid manifests and message files are reported.
+Missing or invalid manifests and message files are reported. The messages template
+is a blank scaffold; populate its labels for each tool and locale before validation.
 
 `npm run validate:messages -- case-converter`
 
@@ -98,8 +103,8 @@ Tool validation discovers directories containing package files or resource
 directories, so incomplete packages are reported too. Packages under `drafts`
 are included in all validators, even when empty, and checked using the same
 rules as other packages. Repository infrastructure (`public`, `dev`, `agent`, hidden
-directories, and `node_modules`) is excluded from automatic discovery. A duplicate tool ID
-requires the domain-qualified selector. Each package is logged, validation
+directories, and `node_modules`) is excluded from automatic discovery. Duplicate package
+directory names require the domain-qualified selector. Each package is logged, validation
 continues after failures, and the summary includes the number of failed
 packages. Exit status is 0 for success and 1 for validation, usage, or execution
 errors.

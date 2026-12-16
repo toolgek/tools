@@ -19,6 +19,12 @@ for (const [domain, name] of [['math', 'number-base'], ['text', 'slugify']]) {
   cpSync(path.join(repo, domain, name), path.join(fixture, domain, name), { recursive: true });
 }
 cpSync(path.join(repo, 'text', 'slugify'), path.join(fixture, 'drafts', 'slugify'), { recursive: true });
+const draftManifestPath = path.join(fixture, 'drafts', 'slugify', 'manifest.json');
+const draftManifest = JSON.parse(readFileSync(draftManifestPath, 'utf8'));
+draftManifest.identity.id = 'draft-slugify';
+writeFileSync(draftManifestPath, JSON.stringify(draftManifest));
+const draftToolPath = path.join(fixture, 'drafts', 'slugify', 'tool.js');
+writeFileSync(draftToolPath, readFileSync(draftToolPath, 'utf8').replace(/\bslugify\b/g, 'draftSlugify'));
 after(() => rmSync(fixture, { recursive: true, force: true }));
 
 function run(...args) {
@@ -80,6 +86,22 @@ test('continues after validation failures and preserves their diagnostics', () =
   } finally {
     writeFileSync(manifestPath, manifest);
     writeFileSync(contentPath, content);
+  }
+});
+
+test('reports tool ID collisions outside the selected package', () => {
+  const manifest = readFileSync(draftManifestPath, 'utf8');
+  try {
+    const duplicate = JSON.parse(manifest);
+    duplicate.identity.id = 'slugify';
+    writeFileSync(draftManifestPath, JSON.stringify(duplicate));
+    const result = run('text/slugify');
+    assert.equal(result.status, 1);
+    assert.match(result.output, /--- MANIFEST: FAIL ---/);
+    assert.match(result.output, /"slugify" is not globally unique; also used by drafts\/slugify\/manifest\.json/);
+    assert.match(result.output, /FAIL\s+manifest\s+0 passed, 0 warned, 1 failed/);
+  } finally {
+    writeFileSync(draftManifestPath, manifest);
   }
 });
 

@@ -12,9 +12,19 @@ const validate = new Ajv2020({ allErrors: true, strict: true }).compile(
 );
 const example = readJson('text', 'slugify', 'messages', 'en.json');
 
-test('accepts the template and all locales of the existing example tools', () => {
+test('requires the blank template to be populated before validation', () => {
   const template = readJson('public', 'spec', 'v2', 'messages', 'template.json');
+  assert.equal(validate(template), false);
+  for (const group of Object.values(template)) {
+    for (const [key, value] of Object.entries(group)) {
+      assert.equal(value, '');
+      group[key] = 'Example label';
+    }
+  }
   assert.equal(validate(template), true, JSON.stringify(validate.errors));
+});
+
+test('accepts all locales of the existing example tools', () => {
   for (const [domain, tool] of [['text', 'slugify'], ['text', 'camel-case'], ['math', 'number-base']]) {
     const manifest = readJson(domain, tool, 'manifest.json');
     for (const { messages } of Object.values(manifest.resources.localization.locales)) {

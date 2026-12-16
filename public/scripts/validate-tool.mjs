@@ -12,7 +12,7 @@ const ignoredDirectories = new Set([
   'node_modules',
   'public'
 ]);
-const packageFiles = new Set(['manifest.json', 'manifest.js', 'tool.js', 'metadata', 'messages', 'content']);
+const packageFiles = new Set(['manifest.json', 'tool.js', 'metadata', 'messages', 'content']);
 const usage = `Usage: node public/scripts/validate-tool.mjs [domain | package | domain/package]
 
 Without an argument, validate every tool. A domain selects all packages in

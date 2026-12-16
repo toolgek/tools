@@ -39,6 +39,7 @@ const validManifest = {
 const readJson = (...parts) => JSON.parse(readFileSync(path.join(repo, ...parts), 'utf8'));
 const ajv = new Ajv2020({ allErrors: true });
 const validate = ajv.compile(readJson('public', 'spec', 'v2', 'manifest', 'schema.json'));
+const validateMessages = ajv.compile(readJson('public', 'spec', 'v2', 'messages', 'schema.json'));
 
 function packageDirectory(domain, name, content) {
   const directory = path.join(fixture, domain, name);
@@ -47,11 +48,17 @@ function packageDirectory(domain, name, content) {
 }
 
 packageDirectory('text', 'slugify', JSON.stringify(validManifest));
-packageDirectory('text', 'invalid', JSON.stringify({ ...validManifest, schemaVersion: 1 }));
+packageDirectory('text', 'invalid', JSON.stringify({
+  ...validManifest, schemaVersion: 1, identity: { ...validManifest.identity, id: 'invalid' },
+}));
 packageDirectory('text', 'malformed', '{');
 packageDirectory('text', 'missing');
-packageDirectory('image', 'slugify', JSON.stringify(validManifest));
-packageDirectory('drafts', 'experimental', JSON.stringify(validManifest));
+packageDirectory('image', 'slugify', JSON.stringify({
+  ...validManifest, identity: { ...validManifest.identity, id: 'image-slugify' },
+}));
+packageDirectory('drafts', 'experimental', JSON.stringify({
+  ...validManifest, identity: { ...validManifest.identity, id: 'experimental' },
+}));
 packageDirectory('drafts', 'incomplete');
 mkdirSync(path.join(fixture, 'empty'));
 after(() => rmSync(fixture, { recursive: true, force: true }));
@@ -84,7 +91,8 @@ test('selects a domain or a specific package path', () => {
   const result = run('invalid');
   assert.equal(result.status, 1);
   assert.match(result.output, /FAIL text\/invalid\/manifest\.json/);
-  assert.doesNotMatch(result.output, /text\/malformed/);
+  assert.doesNotMatch(result.output, /FAIL text\/malformed/);
+  assert.match(result.output, /WARN text\/malformed\/manifest\.json: cannot check tool ID/);
   const domain = run('text');
   assert.equal(domain.status, 1);
   assert.match(domain.output, /1 passed, 3 failed/);
@@ -93,6 +101,37 @@ test('selects a domain or a specific package path', () => {
   assert.equal(drafts.status, 1);
   assert.match(drafts.output, /1 passed, 1 failed/);
   assert.match(drafts.output, /FAIL drafts\/incomplete\/manifest\.json/);
+});
+
+test('detects duplicate IDs across domains and drafts, including outside a selection', () => {
+  const first = path.join(fixture, 'math', 'duplicate');
+  const second = path.join(fixture, 'drafts', 'duplicate');
+  try {
+    packageDirectory('math', 'duplicate', JSON.stringify({
+      ...validManifest, identity: { ...validManifest.identity, id: 'shared-id' },
+    }));
+    packageDirectory('drafts', 'duplicate', JSON.stringify({
+      ...validManifest, schemaVersion: 1, identity: { ...validManifest.identity, id: 'shared-id' },
+    }));
+
+    for (const [selector, other] of [
+      ['math/duplicate', 'drafts/duplicate'],
+      ['drafts/duplicate', 'math/duplicate'],
+    ]) {
+      const result = run(selector);
+      assert.equal(result.status, 1, result.output);
+      assert.match(result.output, /\/identity\/id "shared-id" is not globally unique/);
+      assert.ok(result.output.includes(`${other}/manifest.json`), result.output);
+      assert.match(result.output, /0 passed, 1 failed/);
+    }
+    const all = run();
+    assert.match(all.output, /3 passed, 6 failed/);
+    assert.match(all.output, /\/schemaVersion must be equal to constant/);
+    assert.equal(run('text/slugify').status, 0);
+  } finally {
+    rmSync(first, { recursive: true, force: true });
+    rmSync(second, { recursive: true, force: true });
+  }
 });
 
 test('rejects ambiguous, unknown, and empty selections', () => {
@@ -114,9 +153,15 @@ test('shows usage and rejects extra arguments', () => {
 });
 
 test('accepts multiple UI controls and optional content while validating declared resources', () => {
-  const manifest = readJson('public', 'spec', 'v2', 'manifest', 'manifest.json');
-  assert.ok(manifest.ui.inputs.length > 1);
-  assert.ok(manifest.ui.outputs.length > 1);
+  const manifest = structuredClone(validManifest);
+  manifest.ui.inputs.push(
+    { id: 'first', component: 'text-input', labelKey: 'input.first' },
+    { id: 'second', component: 'text-input', labelKey: 'input.second' },
+  );
+  manifest.ui.outputs.push({ id: 'other', component: 'output', labelKey: 'output.other' });
+  manifest.resources.localization.locales.fr = {
+    metadata: './metadata/fr.json', messages: './messages/fr.json', content: './content/fr.mdx',
+  };
   assert.equal(validate(manifest), true, JSON.stringify(validate.errors));
 
   const noContent = structuredClone(manifest);
@@ -129,8 +174,23 @@ test('accepts multiple UI controls and optional content while validating declare
   assert.equal(validate(noContent), false);
 });
 
+test('requires the implementation to be exactly ./tool.js', () => {
+  for (const [implementation, expected] of [
+    ['./tool.js', true],
+    ['./tool.mjs', false],
+    ['./other.js', false],
+    ['./nested/tool.js', false],
+    ['tool.js', false],
+    ['./tool.js/../tool.js', false],
+  ]) {
+    const manifest = structuredClone(validManifest);
+    manifest.resources.implementation = implementation;
+    assert.equal(validate(manifest), expected, implementation);
+  }
+});
+
 test('validates selector options on inputs and actions without weakening other actions', () => {
-  const manifest = readJson('public', 'spec', 'v2', 'manifest', 'manifest.json');
+  const manifest = readJson('math', 'number-base', 'manifest.json');
   const selector = manifest.ui.actions[0];
   for (const invalid of [[], [{ value: '2' }], [{ value: 2, label: 'Binary' }]]) {
     const copy = structuredClone(manifest);
@@ -144,7 +204,7 @@ test('validates selector options on inputs and actions without weakening other a
   assert.equal(validate(inputSelector), true, JSON.stringify(validate.errors));
 
   const button = structuredClone(manifest);
-  delete button.ui.actions[1].action;
+  delete button.ui.actions.find(({ component }) => component === 'button').action;
   assert.equal(validate(button), false);
 });
 
@@ -159,38 +219,24 @@ test('accepts search-selector actions and preserves their declared order', () =>
   assert.equal('action' in manifest.ui.actions[0], false);
 });
 
-test('migrates number-base controls, resources and behavior from the old manifest', async () => {
+test('validates number-base resources and behavior', async () => {
   const directory = path.join(repo, 'math', 'number-base');
   const manifest = readJson('math', 'number-base', 'manifest.json');
-  const { default: old } = await import(pathToFileURL(path.join(directory, 'manifest.js')).href);
   const { default: tool } = await import(pathToFileURL(path.join(directory, 'tool.js')).href);
   assert.equal(validate(manifest), true, JSON.stringify(validate.errors));
-  assert.equal(manifest.identity.domain, old.properties.domain);
-  for (const key of ['inputs', 'outputs', 'operations']) {
-    assert.deepEqual(manifest.capabilities[key], old.properties[key]);
-  }
-  assert.deepEqual(manifest.ui.inputs.map(({ id, component }) => ({ id, component })),
-    old.ui.inputs.map(({ id, component }) => ({ id, component })));
-  assert.deepEqual(manifest.ui.actions.map(({ id, component, options, action }) => ({ id, component, options, action })),
-    old.ui.actions.map(({ id, component, options, action }) => ({ id, component, options, action })));
-  assert.deepEqual(manifest.ui.outputs.map(({ id, component }) => ({ id, component })),
-    old.ui.outputs.map(({ id, component }) => ({ id, component })));
 
   const locale = manifest.resources.localization.locales.en;
   const messages = readJson('math', 'number-base', locale.messages);
   const metadata = readJson('math', 'number-base', locale.metadata);
-  assert.equal(metadata.tool.name, old.name);
-  assert.equal(metadata.tool.description, old.description);
   for (const group of ['inputs', 'actions', 'outputs']) {
     for (const item of manifest.ui[group]) {
       const [section, key] = item.labelKey.split('.');
-      assert.equal(messages[section][key], old.ui[group].find(({ id }) => id === item.id).label);
+      assert.ok(messages[section]?.[key], `Missing message for ${item.labelKey}`);
     }
   }
-  for (const [type, value] of [['metadata', metadata], ['messages', messages]]) {
-    const check = ajv.compile(readJson('public', 'spec', 'v2', type, 'schema.json'));
-    assert.equal(check(value), true, JSON.stringify(check.errors));
-  }
+  const validateMetadata = ajv.compile(readJson('public', 'spec', 'v2', 'metadata', 'schema.json'));
+  assert.equal(validateMetadata(metadata), true, JSON.stringify(validateMetadata.errors));
+  assert.equal(validateMessages(messages), true, JSON.stringify(validateMessages.errors));
   assert.equal(tool.run({ number: 'ff', fromBase: '16', toBase: '2' }), '11111111');
 });
 
@@ -230,7 +276,6 @@ test('localized option labels preserve number-base choices in every locale', () 
   assert.equal(validate(schemaFixture), true, JSON.stringify(validate.errors));
   assert.deepEqual(manifest.ui.actions.find((item) => item.id === 'fromBase').options,
     manifest.ui.actions.find((item) => item.id === 'toBase').options);
-  const validateMessages = ajv.compile(readJson('public', 'spec', 'v2', 'messages', 'schema.json'));
   for (const [locale, resources] of Object.entries(manifest.resources.localization.locales)) {
     const messages = readJson('math', 'number-base', resources.messages);
     assert.equal(validateMessages(messages), true, JSON.stringify(validateMessages.errors));

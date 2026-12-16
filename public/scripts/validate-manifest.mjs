@@ -18,6 +18,7 @@ Without an argument, validate every tool manifest. A domain selects all
 packages in that directory; a package name selects a single package.
 Use domain/package to disambiguate duplicate package names.
 Missing or invalid manifests cause a nonzero exit status.
+Selected tool IDs are checked against all readable repository manifests.
 
 The npm equivalent is: npm run validate:manifest -- [domain | package | domain/package]`;
 
@@ -81,26 +82,50 @@ async function main() {
     throw new Error(`No tool packages found${args[0] ? ` in "${args[0]}"` : ''}.`);
   }
 
+  const selectedSet = new Set(selected);
+  const manifests = new Map();
+  const ids = new Map();
+  for (const pkg of packages) {
+    const label = `${pkg.domain}/${pkg.name}/manifest.json`;
+    try {
+      const manifest = JSON.parse(await readFile(path.join(root, pkg.domain, pkg.name, 'manifest.json'), 'utf8'));
+      manifests.set(pkg, { manifest });
+      const id = manifest?.identity?.id;
+      if (typeof id === 'string') {
+        if (!ids.has(id)) ids.set(id, []);
+        ids.get(id).push(label);
+      }
+    } catch (error) {
+      manifests.set(pkg, { error });
+      if (!selectedSet.has(pkg)) {
+        console.warn(`  WARN ${label}: cannot check tool ID: ${error.message}`);
+      }
+    }
+  }
+
   console.log(`Validating ${selected.length} manifest(s) against the v2 schema:`);
   let failures = 0;
   for (const pkg of selected) {
     const label = `${pkg.domain}/${pkg.name}/manifest.json`;
-    let manifest;
-    try {
-      manifest = JSON.parse(await readFile(path.join(root, pkg.domain, pkg.name, 'manifest.json'), 'utf8'));
-    } catch (error) {
+    const { manifest, error } = manifests.get(pkg);
+    if (error) {
       failures++;
       console.error(`  FAIL ${label}\n    ${error.message}`);
       continue;
     }
 
-    if (validate(manifest)) {
+    const valid = validate(manifest);
+    const duplicates = ids.get(manifest?.identity?.id) || [];
+    if (valid && duplicates.length === 1) {
       console.log(`  PASS ${label}`);
     } else {
       failures++;
       console.error(`  FAIL ${label}`);
-      for (const error of validate.errors) {
+      for (const error of validate.errors || []) {
         console.error(`    ${error.instancePath || '/'} ${error.message}`);
+      }
+      if (duplicates.length > 1) {
+        console.error(`    /identity/id "${manifest.identity.id}" is not globally unique; also used by ${duplicates.filter((other) => other !== label).join(', ')}.`);
       }
     }
   }

@@ -12,7 +12,7 @@ const ignoredDirectories = new Set([
   'node_modules',
   'public'
 ]);
-const packageFiles = new Set(['manifest.json', 'manifest.js', 'tool.js', 'metadata', 'messages', 'content']);
+const packageFiles = new Set(['manifest.json', 'tool.js', 'metadata', 'messages', 'content']);
 async function directories(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   return entries.filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))

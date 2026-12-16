@@ -206,15 +206,8 @@
       ],
       "properties": {
         "implementation": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/resourcePath"
-            },
-            {
-              "type": "string",
-              "pattern": "\\.(?:js|mjs)$"
-            }
-          ],
+          "type": "string",
+          "enum": ["./tool.js"],
           "description": "Package-relative path to the tool implementation module."
         },
         "localization": {

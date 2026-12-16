@@ -1,31 +1,85 @@
-# Toolgek Tool Specification
+# Toolgek V2 Package Specification
 
-## V2 package format
+This directory is the canonical guide and reference for building Toolgek V2 packages.
+Start with the resource contracts below, then use their schemas, templates,
+validators, and tests for the details.
 
-Each locale requires metadata and messages; content is optional, so a package
-does not need a content directory. UI inputs and outputs are ordered arrays
-and may contain multiple entries. Selectors in inputs or actions may declare a
-nonempty `options` array. Each option has a stable string `value` and exactly
-one of a literal `label` (for example `{ "value": "3", "label": "3" }`) or a
-`labelKey` (for example `{ "value": "2", "labelKey": "actions.baseBinary" }`).
-The platform resolves option `labelKey` values from locale messages in the same
-way as control labels; selectors may share message keys.
-Selectors in actions do not require an `action`; other actions require
-`"action": "execute"`. UI IDs may use camelCase to match implementation inputs.
-The implementation resource must be `./tool.js`.
-See [case-converter's manifest](../../../text/case-converter/manifest.json) for an example.
+## Package architecture
 
-## File Structure
+A package normally lives at `<domain>/<tool-id>/` in the repository:
 
-| File               | Purpose                                                                                 |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| `contract.md`      | Human/LLM explanation of what a valid manifest means and how its parts work             |
-| `schema.json`      | Machine-enforceable definition of valid manifest structure and values                   |
-| `template.ext`      | Generation scaffold showing an LLM where and how to populate the manifest (human readable template for easier file creation and a starting place for creators)               |
+```text
+<domain>/<tool-id>/
+├── manifest.json             # required package declaration
+├── tool.js                   # required implementation
+├── lib/                      # optional internal modules
+├── metadata/<locale>.json    # required for each declared locale
+├── messages/<locale>.json    # required for each declared locale
+└── content/<locale>.mdx      # optional per locale
+```
 
-## Targeted Validation
+The localized paths above are conventions: the manifest may declare other
+package-relative paths. The implementation path is fixed to `./tool.js`.
+Declared resources must exist. See [slugify](../../../text/slugify/manifest.json)
+for a multilingual package and [case-converter](../../../text/case-converter/manifest.json)
+for a package with internal modules.
+
+## Contracts
+
+| Contract | Responsibility |
+| --- | --- |
+| [Manifest](./manifest/contract.md) | Identity, capabilities, resources, and UI declarations. |
+| [Tool](./tool/contract.md) | Implementation module, inputs, outputs, and execution interface. |
+| [Metadata](./metadata/contract.md) | Localized presentation and search metadata. |
+| [Messages](./messages/contract.md) | Localized interface labels and manifest references. |
+| [Content](./content/contract.md) | Optional localized instructional MDX. |
+
+## Sources of truth
+
+Executable validators and runtime code establish current checks and behavior;
+schemas define machine-readable structure; templates demonstrate starting
+shapes; current packages and tests provide usage evidence. Contracts explain
+these resources but do not override them. If sources disagree, do not invent a
+requirement or treat prose as overriding executable behavior: record the
+discrepancy and seek direction.
+
+## Create a package
+
+1. Use the individual [templates](#supporting-resources) as scaffolds for a
+   new package. They are starting examples, not a complete ready-to-run package;
+   populate placeholders and choose the necessary locale resources.
+2. Define the [manifest](./manifest/contract.md), including a globally unique
+   ID, capabilities, UI declarations, and resource paths.
+3. Implement [tool.js](./tool/contract.md), using IDs compatible with its
+   required JavaScript input access and function name.
+4. Add [metadata](./metadata/contract.md) and
+   [messages](./messages/contract.md) for every declared locale.
+5. Add [content](./content/contract.md) for any locale that needs it.
+6. Run package or repository validation as described below.
+7. Review warnings and errors, verify label references and translations, and
+   test real inputs and outputs. Validation does not establish all of these
+   relationships or behavior.
+
+## Validation
+
+With repository dependencies installed, run from the repository root:
+
+```sh
+npm run validate                       # all packages
+npm run validate -- text/slugify       # one domain/package
+npm run validate:manifest -- slugify  # one validator for a package name
+```
+
+## Validation
 
 Run the following commands to validate package files against the repository spec files.
+
+| Validation Options | Validation Action |
+| --- | --- |
+| npm run validate:{target} | Validate the target file of all packages in the repository |
+| npm run validate:{target} -- {domain} | Validate all packages under a specific domain |
+| npm run validate:{target} -- {tool-id} | Validate a specific package by tool ID |
+| npm run validate:{target} -- {domain}/{tool-id} | Select a package by domain and ID |
 
 | Validation Target Options |
 | --- |
@@ -36,75 +90,54 @@ Run the following commands to validate package files against the repository spec
 | repository |
 | tool |
 
-| Validation Options | Validation Action |
-| --- | --- |
-| npm run validate:{target} | Validate the target file of all packages in the repository |
-| npm run validate:{target} -- {domain} | Validate all packages under a specific domain |
-| npm run validate:{target} -- {tool-id} | Validate a specific package by tool ID |
-| npm run validate:{target} -- {domain}/{tool-id} | Select a package by domain and ID |
+`npm run validate:repository` is equivalent to `npm run validate`. Each
+targeted validator also accepts a domain, package directory name, or
+`domain/package`; use the qualified form if directory names are ambiguous.
+Available targets are `manifest`, `tool`, `content`, `messages`, and `metadata`.
 
-### Repository Validation
+The [repository validator](../../scripts/validate-repository.mjs) runs those
+five validators in that order, continues after failures, and summarizes their
+results. The manifest validator checks schema and repository-wide ID
+uniqueness, including drafts and packages outside a targeted selection.
+Localized validators check declared resources and discovered files; content
+also checks MDX structure. The tool validator imports and executes each
+selected tool for a no-input check. See the contracts for exact checks and
+limits.
 
-Run all five validators and display their output, diagnostics, and a combined
-summary with package counts for each validator. All validators run even if one
-fails. A warning does not fail the run. Use `npm run validate` or
-`npm run validate:repository` for all packages, or pass the same selector as
-above, for example `npm run validate -- text/slugify`.
+Draft packages are included. Missing optional content produces a warning, not
+a failure; a declared content file must exist. Unreadable unselected manifests
+also generate warnings because their IDs cannot be checked. Review diagnostics
+even when the overall command succeeds. Validation does not check all label
+references, locale relationships, or behavior for arbitrary inputs.
 
-### Automatic Manifest Validation
+## Localization
 
-Validate the manifest against `manifest/schema.json` and check its tool ID for
-duplicates across all readable repository manifests, including drafts. Targeted
-runs report collisions with packages outside the selection; unreadable
-unselected manifests produce warnings because their IDs cannot be checked.
+The manifest declares a default locale and a map of available locales. Every
+declared locale needs metadata and messages; content is optional per locale.
+Locale identifiers use the manifest schema's BCP 47-compatible pattern. Add
+the default to the locale map and review message references for every locale:
+the validators do not verify default-locale membership or cross-locale message
+consistency. Runtime locale selection and fallback are not established by
+these checks.
 
-`npm run validate:manifest -- case-converter`
+See the [manifest](./manifest/contract.md), [metadata](./metadata/contract.md),
+[messages](./messages/contract.md), and [content](./content/contract.md)
+contracts for their respective rules.
 
-### Automatic Content Validation
+## Supporting resources
 
-Validate regular MDX files recursively in a package's `content` directory and
-content files declared in the manifest. Content is optional, but a declared file
-must exist. A package without content produces a warning, not a failure.
-All files receive structural checks; English locale files also
-require the named sections in `content/contract.md`, using the corresponding
-locale's metadata name. Files without a declared locale receive structural
-checks only.
+| Resource | Schema | Template | Validator and tests |
+| --- | --- | --- | --- |
+| Manifest | [Schema](./manifest/schema.json) | [Template](./manifest/template.json) | [Validator](../../scripts/validate-manifest.mjs), [tests](../../tests/validate-manifest.test.mjs) |
+| Tool | None | [Template](./tool/template.js) | [Validator](../../scripts/validate-tool.mjs), [tests](../../tests/validate-tool.test.mjs) |
+| Metadata | [Schema](./metadata/schema.json) | [Template](./metadata/template.json) | [Validator](../../scripts/validate-metadata.mjs), [validator tests](../../tests/validate-metadata.test.mjs), [schema tests](../../tests/metadata-schema.test.mjs) |
+| Messages | [Schema](./messages/schema.json) | [Template](./messages/template.json) | [Validator](../../scripts/validate-messages.mjs), [validator tests](../../tests/validate-messages.test.mjs), [schema tests](../../tests/messages-schema.test.mjs) |
+| Content | None | [Template](./content/template.mdx) | [Validator](../../scripts/validate-content.mjs), [tests](../../tests/validate-content.test.mjs) |
 
-`npm run validate:content -- case-converter`
+The localized validators share a [helper](../../scripts/lib/validate-localized.mjs);
+the repository runner has its own [tests](../../tests/validate-repository.test.mjs).
 
-### Automatic Messages Validation
+## Maintenance
 
-Validate regular JSON files recursively in a package's `messages` directory and the message
-files declared for each locale in its manifest against `messages/schema.json`.
-Missing or invalid manifests and message files are reported. The messages template
-is a blank scaffold; populate its labels for each tool and locale before validation.
-
-`npm run validate:messages -- case-converter`
-
-### Automatic Metadata Validation
-
-Validate regular JSON files recursively in a package's `metadata` directory and
-the metadata files declared for each locale in its manifest against
-`metadata/schema.json`. Missing or invalid manifests and metadata files are reported.
-
-`npm run validate:metadata -- case-converter`
-
-### Automatic Tool Validation
-
-Tools are logic rather than data, so they are checked by a script instead of a schema. The rules are described in `tool/contract.md`.
-
-Run the command to validate a tool's structure, its inputs against the manifest, and its no-input runtime behavior. The validator imports and executes the selected tools.
-
-`npm run validate:tool -- case-converter`
-
-## Script Behavior
-
-Tool validation discovers directories containing package files or resource
-directories, so incomplete packages are reported too. Packages under `drafts`
-are included in all validators, even when empty, and checked using the same
-rules as other packages. Repository infrastructure (`public`, `dev`, `agent`, hidden
-directories, and `node_modules`) is excluded from automatic discovery. Duplicate package
-directory names require the domain-qualified selector. Each package is logged, validation
-continues after failures, and the summary includes the number of failed
-packages. Exit status is 0 for success and 1 for validation, usage, or execution
-errors.
+When schemas, templates, validators, or package architecture change, review the
+affected contracts and this overview for accuracy and update them together.

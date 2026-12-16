@@ -1,72 +1,44 @@
-# Toolgek Metadata Contract
+# Toolgek V2 Metadata Contract
 
-## Definitions
+## Purpose and location
 
-`<tool-name>`
+Metadata provides localized tool presentation and search information, separate
+from the longer instructions in [content](../content/contract.md). Each
+locale in the [manifest](../manifest/contract.md) requires a metadata JSON
+resource. `metadata/<locale>.json` is the conventional layout; the declared
+package-relative path is authoritative.
 
-Capital Case tool name derived from the tools canonical id separated with spaces. This is the tools title on user facing tool components. No punctuation.
+The [schema](./schema.json) defines the fields and constraints; the
+[template](./template.json) is a blank scaffold that must be populated.
 
-| Examples |
-| --- |
-| "Slugify" | 
-| "Camel Case" |
-| "URL Decode" |
+## Fields and authoring
 
----
+All fields below are required. The limits are schema validity bounds, not
+guaranteed search-engine display lengths.
 
-`<tool-description>`
+| Field | Purpose | Schema limit |
+| --- | --- | --- |
+| `tool.name` | Localized display name; keep it recognizable and concise. | 128 characters |
+| `tool.description` | Briefly describe the tool's main purpose. | 512 characters |
+| `tool.keywords` | Distinct localized search terms describing the tool, action, or result. | At least one entry; 128 characters per entry |
+| `seo.title` | Concise localized page title. | 200 characters |
+| `seo.description` | Summarize the tool for search and page descriptions. | 512 characters |
 
-Short description of tools main action or purpose. This is used as the tools subtext on many user facing tool components. Full punctuation allowed.
+The schema requires nonempty, single-line strings without surrounding
+whitespace or control characters and rejects additional properties. Write
+naturally for each locale; capitalization, punctuation, wording quality, and
+search effectiveness are not automatically evaluated.
 
-| Examples |
-| --- |
-| "Convert text into a URL-friendly slug." |
-| "Convert text into camel case format." |
-| "UTF-8 URL Encode/Decode in your browser." |
+## Validation and relationships
 
----
+The [metadata validator](../../../scripts/validate-metadata.mjs) checks JSON
+files found recursively in `metadata/` and files declared by locale paths,
+including paths outside that directory. It reports missing declared files and
+validates their contents against the schema using the
+[shared localized validator](../../../scripts/lib/validate-localized.mjs). See the
+[metadata validator tests](../../../tests/validate-metadata.test.mjs) and
+[schema tests](../../../tests/metadata-schema.test.mjs).
 
-`<keyword>`
-
-Approx 2-4 word keywords that describe the tools result, the action, the operation or similar. They are used for search, sort and filtering options in tool interfaces. no punctuation allowed.
-
-| Examples |
-| --- |
-| "url slug generator" |
-| "text to slug" |
-| "camel case converter" |
-| "text to camel case" |
-
----
-
-`<seo-title>`
-
-2-3 word tool name title. Hyphen separator. 3-6 word action title concisely describing the tools action. Used for the pages title in the browser. not ending with a period.
-
-| Examples |
-| --- |
-| "Slugify Text - Text to URL Slug Converter" |
-| "Camel Case Converter - Text to Camel Case" |
-
----
-
-`<seo-description>`
-
-Long form description for the tool used for the pages description in browsers. Approx 100 to 150 characters. Describes the tools input, output and action with a focus on the execution environment. Full punctuation.
-
-| Examples |
-| --- |
-| "Convert text into clean, URL-friendly slugs. Normalize capitalization, spaces, punctuation, and special characters directly in your browser." |
-| "Convert text into camel case. Transform capitalization, spaces, punctuation, and special characters directly in your browser." |
-
-## Schema validation
-
-All metadata strings must be non-empty, single-line text without surrounding
-whitespace or control characters. The maximum lengths are 128 characters for
-tool names and individual keywords, 200 for SEO titles, and 512 for tool and
-SEO descriptions. Keywords must contain at least one distinct entry.
-
-Capitalization and punctuation are not enforced by the schema: localized text,
-acronyms, product names, and scripts without letter case may require different
-conventions. The length limits are generous validity bounds, not search-engine
-display-length guarantees.
+For English content, the [content validator](../../../scripts/validate-content.mjs)
+uses that locale's `tool.name` in required headings. Metadata does not replace
+the interface labels in [messages](../messages/contract.md).

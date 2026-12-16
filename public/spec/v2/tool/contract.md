@@ -1,31 +1,71 @@
-# Toolgek Tool.js Contract
+# Toolgek V2 Tool Contract
 
-This contract describes the structure every tool.js must follow, for both humans and agents adding new tools. Only the structure is enforced; the logic inside the tool function is free.
+## Purpose and location
 
-The rules are enforced by `public/scripts/validate-tool.mjs`.
+The package-root `tool.js` is the JavaScript module that performs the tool's
+work. The [manifest](../manifest/contract.md) must declare it as
+`./tool.js`. Use the [template](./template.js) as a starting point and the
+[tool validator](../../../scripts/validate-tool.mjs) for the enforced checks.
+Optional internal modules can organize logic; neither `lib/` nor imports are
+required.
 
-## Structure
+## Module and execution interface
 
-- The tool logic lives in a top-level function named after `manifest.identity.id` in camelCase (`number-base` → `numberBase`).
-- Helper functions and constants are allowed. All function names must be camelCase.
-- The file declares `const tool = { run(input = {}) { ... } };` with `run` as its only member.
-- `run` has exactly the signature `run(input = {})`.
-- `run` calls the tool function and returns its result.
-- The only export is `export default tool;`.
+The validator derives the object, method, and parameter names from the
+template. With the current template, `tool.js` must:
 
-## Inputs
+- Declare a top-level function named from `identity.id` by replacing each
+  hyphen followed by a lowercase letter or digit with its uppercase character:
+  `number-base` becomes `numberBase`.
+- Declare `const tool = { run(input = {}) { ... } };`, with `run` as its only
+  object member. The method is synchronous, non-generator, and has exactly
+  that parameter signature.
+- Include a direct `return` of a call to the named function in `run`; a return
+  inside a nested function does not satisfy this check.
+- Have `export default tool;` as its only export. Named function declarations
+  and named function expressions in this file must use camelCase.
 
-- `run` reads values as `input.<id>`, where `<id>` is an id from `manifest.ui.inputs` or a non-button entry in `manifest.ui.actions`.
-- Every one of those ids is read, and no other `input.<name>` is used.
-- Missing values fall back with `??` to an empty string or a documented default.
+The manifest schema permits IDs beginning with a digit, but their derived
+names cannot be JavaScript function identifiers. Choose an ID whose derived
+name is a valid, non-reserved JavaScript identifier; the schema does not
+enforce that compatibility.
 
-## Behavior
+## Inputs, actions, and outputs
 
-- `run()` with no arguments either returns a value or throws an `Error` with a user-facing message.
-- The returned value type is one of `manifest.capabilities.outputs`.
+The validator requires `run` to read every ID in `ui.inputs` and every
+non-`button` ID in `ui.actions` as `input.<id>`, and to read no other
+`input.<name>`. Computed access such as `input["name"]` is rejected. Button
+actions are not included in this required input set.
 
-The validator checks the template's exported object and method shape, function
-name, input references, and the result of calling `run()` without arguments.
-It cannot establish that defaults are documented or verify behavior for every
-possible input; those require review and tool-specific tests. Validation imports
-and executes each selected tool.
+For example, with an input ID `sourceText` and a non-button action ID `format`,
+the mapping can use:
+
+```js
+run(input = {}) {
+  return exampleTool(input.sourceText ?? "", input.format ?? "default");
+}
+```
+
+The schema permits hyphens in UI IDs, but `input.source-text` is subtraction,
+not access to `source-text`; bracket access is rejected by the validator.
+Choose dot-compatible identifiers for inputs and non-button actions.
+
+Handle missing values deliberately, such as with `??` and a documented
+default, and provide useful errors for invalid input. These are authoring
+recommendations; the validator does not verify each fallback, message quality,
+or behavior for every input. Keep core logic separate from presentation.
+
+Return values should match the types declared in `capabilities.outputs`. The
+validator checks the type of the awaited result only for a no-argument call;
+alternatively, that call may throw an `Error` with a nonempty message. It does
+not check returned values for other inputs or map results to `ui.outputs` IDs.
+Use tool-specific tests to verify actual behavior.
+
+## Validation and related resources
+
+The validator parses `tool.js`, checks the template-derived structure and
+manifest input references, imports the module, checks its default export, and
+executes `run()` without arguments. Validation therefore executes package code.
+See the [tool tests](../../../tests/validate-tool.test.mjs) and the
+[manifest contract](../manifest/contract.md); UI labels are described in the
+[messages contract](../messages/contract.md).

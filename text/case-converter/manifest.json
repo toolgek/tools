@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 2,
+  "identity": {
+    "id": "case-converter",
+    "domain": "text",
+    "version": "0.0.0",
+    "status": "experimental"
+  },
+  "capabilities": {
+    "inputs": ["string"],
+    "outputs": ["string"],
+    "operations": ["transform", "convert"]
+  },
+  "resources": {
+    "implementation": "./tool.js",
+    "localization": {
+      "default": "en",
+      "locales": {
+        "en": {
+          "metadata": "./metadata/en.json",
+          "messages": "./messages/en.json",
+          "content": "./content/en.mdx"
+        }
+      }
+    }
+  },
+  "ui": {
+    "inputs": [
+      {
+        "id": "text",
+        "component": "text-input",
+        "labelKey": "input.text"
+      }
+    ],
+    "actions": [
+      {
+        "id": "format",
+        "component": "search-selector",
+        "labelKey": "actions.format",
+        "options": [
+          { "value": "camelCase", "labelKey": "actions.camelCase" },
+          { "value": "PascalCase", "labelKey": "actions.pascalCase" },
+          { "value": "snake_case", "labelKey": "actions.snakeCase" },
+          { "value": "SCREAMING_SNAKE_CASE", "labelKey": "actions.screamingSnakeCase" },
+          { "value": "kebab-case", "labelKey": "actions.kebabCase" },
+          { "value": "dot.case", "labelKey": "actions.dotCase" },
+          { "value": "path/case", "labelKey": "actions.pathCase" },
+          { "value": "Train-Case", "labelKey": "actions.trainCase" },
+          { "value": "SCREAMING-KEBAB-CASE", "labelKey": "actions.screamingKebabCase" },
+          { "value": "flatcase", "labelKey": "actions.flatcase" },
+          { "value": "Title Case", "labelKey": "actions.titleCase" },
+          { "value": "Sentence case", "labelKey": "actions.sentenceCase" },
+          { "value": "lowercase", "labelKey": "actions.lowercase" },
+          { "value": "UPPERCASE", "labelKey": "actions.uppercase" }
+        ]
+      },
+      {
+        "id": "acronymMode",
+        "component": "selector",
+        "labelKey": "actions.acronymMode",
+        "options": [
+          { "value": "normalize", "labelKey": "actions.normalize" },
+          { "value": "preserve", "labelKey": "actions.preserve" }
+        ]
+      },
+      {
+        "id": "lineMode",
+        "component": "selector",
+        "labelKey": "actions.lineMode",
+        "options": [
+          { "value": "each", "labelKey": "actions.each" },
+          { "value": "combined", "labelKey": "actions.combined" }
+        ]
+      },
+      {
+        "id": "run",
+        "component": "button",
+        "action": "execute",
+        "labelKey": "actions.run"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "result",
+        "component": "output",
+        "labelKey": "output.result"
+      }
+    ]
+  }
+}

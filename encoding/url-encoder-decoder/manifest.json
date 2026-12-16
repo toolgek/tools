@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "identity": {
+    "id": "url-encoder-decoder",
+    "domain": "encoding",
+    "version": "0.0.0",
+    "status": "experimental"
+  },
+  "capabilities": {
+    "inputs": ["string"],
+    "outputs": ["string"],
+    "operations": ["transform", "convert"]
+  },
+  "resources": {
+    "implementation": "./tool.js",
+    "localization": {
+      "default": "en",
+      "locales": {
+        "en": {
+          "metadata": "./metadata/en.json",
+          "messages": "./messages/en.json",
+          "content": "./content/en.mdx"
+        }
+      }
+    }
+  },
+  "ui": {
+    "inputs": [
+      {
+        "id": "text",
+        "component": "text-input",
+        "labelKey": "input.text"
+      }
+    ],
+    "actions": [
+      {
+        "id": "operation",
+        "component": "selector",
+        "labelKey": "actions.operation",
+        "options": [
+          { "value": "encode", "labelKey": "actions.encode" },
+          { "value": "decode", "labelKey": "actions.decode" }
+        ]
+      },
+      {
+        "id": "mode",
+        "component": "selector",
+        "labelKey": "actions.mode",
+        "options": [
+          { "value": "component", "labelKey": "actions.component" },
+          { "value": "uri", "labelKey": "actions.uri" },
+          { "value": "form", "labelKey": "actions.form" }
+        ]
+      },
+      {
+        "id": "run",
+        "component": "button",
+        "action": "execute",
+        "labelKey": "actions.run"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "result",
+        "component": "output",
+        "labelKey": "output.result"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "input": {
+    "text": "Text or URI"
+  },
+  "actions": {
+    "operation": "Operation",
+    "encode": "Encode",
+    "decode": "Decode",
+    "mode": "Encoding mode",
+    "component": "URL component",
+    "uri": "Full URI",
+    "form": "HTML form",
+    "run": "Execute"
+  },
+  "output": {
+    "result": "Processed result"
+  }
+}

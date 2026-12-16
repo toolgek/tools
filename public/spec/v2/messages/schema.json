@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://toolgek.com/tools/spec/messages/v2/schema.json",
+  "title": "Toolgek Tool Messages",
+  "description": "Localized UI labels and text used by a Toolgek tool.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "input",
+    "actions",
+    "output"
+  ],
+  "properties": {
+    "input": {
+      "$ref": "#/$defs/messageGroup",
+      "description": "Labels for tool input controls."
+    },
+    "actions": {
+      "$ref": "#/$defs/messageGroup",
+      "description": "Labels for tool actions and their selector options."
+    },
+    "output": {
+      "$ref": "#/$defs/messageGroup",
+      "description": "Labels for tool outputs."
+    }
+  },
+  "$defs": {
+    "messageKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z][a-zA-Z0-9]*(?:[._-][a-zA-Z0-9]+)*$",
+      "description": "Message identifier used as the final segment of a manifest message key."
+    },
+    "messageGroup": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/messageKey"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f](?:[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*[^\\s\\u0000-\\u001f\\u007f-\\u009f])?$",
+        "description": "Localized single-line text up to 512 characters, without surrounding whitespace or control characters."
+      },
+      "description": "Map of message identifiers to localized text. Capitalization and punctuation depend on the locale and context."
+    }
+  }
+}

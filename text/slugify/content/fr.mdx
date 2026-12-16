@@ -1,0 +1,114 @@
+## Comment utiliser Slugify
+
+1. Saisissez le texte que vous souhaitez convertir.
+2. Lancez l'outil.
+3. Copiez le slug généré.
+
+## Exemples
+
+| Entrée | Sortie |
+|---|---|
+| `Normalize, THIS!` | `normalize-this` |
+| `CV de Jäger` | `jagers-resume` |
+| `½ de réduction sur tout le stock` | `12-off-all-stock` |
+| `--Hello--World--` | `hello-world` |
+
+## Comment Slugify traite les données d'entrée
+
+Slugify convertit vos données d'entrée en un format adapté aux URL.
+
+| Caractéristique de l'entrée | Traitement |
+|---|---|
+| Caractères accentués | Décomposés à l'aide de la normalisation NFKD |
+| Lettres majuscules | Converties en minuscules |
+| Espaces | Supprimés et remplacés par des tirets |
+| Caractères non alphanumériques | Supprimés |
+| Traits de soulignement | Convertis en tirets |
+| Tirets répétés | Regroupés en un seul tiret |
+| Tirets en début ou en fin de chaîne | Supprimés |
+
+## Qu'est-ce qu'un slug d'URL ?
+
+Un slug d’URL est la partie lisible par l’utilisateur d’une adresse Web qui identifie une page ou une ressource particulière.
+
+Par exemple, dans :
+
+`https://toolgek.com/tools/text-compare`
+
+le slug est :
+
+`text-compare`
+
+Les bons slugs sont généralement courts, descriptifs, lisibles et cohérents.
+
+## Qu’est-ce qui fait un bon slug d’URL ?
+
+Un bon slug d’URL doit généralement être :
+
+### Court
+
+Évitez les mots superflus et les URL trop longues. Un slug plus court est plus facile à lire, à mémoriser et à partager.
+
+### Descriptif
+
+Utilisez des mots qui donnent au lecteur une idée précise du contenu de la page.
+
+### Lisible
+
+Privilégiez des mots clairs et des séparateurs plutôt que de longues chaînes de chiffres ou de caractères spéciaux.
+
+### Cohérent
+
+Utilisez un format cohérent sur l’ensemble de votre site web ou de votre application. Les mots en minuscules séparés par des tirets constituent une convention courante.
+
+Des URL épurées et descriptives peuvent également aider les utilisateurs et les moteurs de recherche à comprendre le sujet d’une page. Cependant, l’URL ne représente qu’une partie de la visibilité globale d’une page dans les résultats de recherche.
+
+## Utilisations courantes des slugs d’URL
+
+Les slugs d’URL sont couramment utilisés pour :
+
+- Les articles de blog
+- Les articles
+- Les pages produits
+- La documentation
+- Les pages de destination
+- Les systèmes de gestion de contenu
+- Les applications web
+
+## Foire aux questions
+
+### Pourquoi les slugs sont-ils généralement en minuscules ?
+
+Les URL en minuscules offrent un format cohérent et évitent les différences inutiles liées à l’utilisation des majuscules. L’utilisation des minuscules rend également les slugs générés prévisibles.
+
+### Les slugs d’URL doivent-ils comporter des tirets ?
+
+Les tirets sont couramment utilisés pour séparer les mots, car ils facilitent la lecture des URL.
+
+Par exemple :
+
+`my-first-blog-post`
+
+est plus facile à lire que :
+
+`myfirstblogpost`
+
+### Dois-je inclure tous les mots du titre de la page ?
+
+Pas nécessairement. Un slug peut généralement être plus court que le titre complet de la page tout en décrivant celle-ci avec précision.
+
+Par exemple :
+
+**Titre de la page :**
+
+`Comment créer votre premier site web : un guide complet pour débutants`
+
+**Slug possible :**
+
+`create-your-first-website`
+
+### Les slugs sont-ils importants pour le référencement naturel (SEO) ?
+
+Des URL claires et descriptives peuvent aider les utilisateurs et les moteurs de recherche à comprendre le sujet d’une page. Cependant, la structure des URL n’est qu’un élément parmi d’autres de la visibilité dans les résultats de recherche.
+
+Un bon slug doit avant tout être utile et compréhensible pour les utilisateurs, plutôt que d’être rédigé dans le seul but de cibler les moteurs de recherche.

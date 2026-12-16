@@ -1,0 +1,32 @@
+{
+  "input": {
+    "text": "Input text"
+  },
+  "actions": {
+    "camelCase": "camelCase",
+    "pascalCase": "PascalCase",
+    "snakeCase": "snake_case",
+    "screamingSnakeCase": "SCREAMING_SNAKE_CASE",
+    "kebabCase": "kebab-case",
+    "dotCase": "dot.case",
+    "pathCase": "path/case",
+    "trainCase": "Train-Case",
+    "screamingKebabCase": "SCREAMING-KEBAB-CASE",
+    "flatcase": "flatcase",
+    "titleCase": "Title Case",
+    "sentenceCase": "Sentence case",
+    "lowercase": "lowercase",
+    "uppercase": "UPPERCASE",
+    "format": "Format",
+    "acronymMode": "Acronyms",
+    "normalize": "Normalize",
+    "preserve": "Preserve",
+    "lineMode": "Process lines",
+    "each": "Each line independently",
+    "combined": "Combine all lines",
+    "run": "Convert"
+  },
+  "output": {
+    "result": "Converted text"
+  }
+}

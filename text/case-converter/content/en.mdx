@@ -1,0 +1,84 @@
+## How to use Case Converter
+
+1. Enter or paste text in the input field.
+2. Choose a target format.
+3. Choose whether to normalize or preserve acronyms.
+4. Choose whether to convert lines independently or as one value.
+5. Select Convert to produce one text result.
+
+The default format is camelCase. Acronyms default to Normalize, and lines default to Each line independently.
+
+## Examples
+
+| Input | Format | Acronym mode | Result |
+|---|---|---|---|
+| `XMLHttpRequest` | PascalCase | Normalize | `XmlHttpRequest` |
+| `XMLHttpRequest` | PascalCase | Preserve | `XMLHttpRequest` |
+| `parseJSONData` | camelCase | Normalize | `parseJsonData` |
+| `parseJSONData` | camelCase | Preserve | `parseJSONData` |
+| `APIResponse` | snake_case | Preserve | `API_response` |
+| `version2Update` | kebab-case | Normalize | `version-2-update` |
+| `User Profile Settings` | dot.case | Normalize | `user.profile.settings` |
+| `User Profile Settings` | path/case | Normalize | `user/profile/settings` |
+| `User Profile Settings` | Train-Case | Normalize | `User-Profile-Settings` |
+| `User Profile Settings` | SCREAMING-KEBAB-CASE | Normalize | `USER-PROFILE-SETTINGS` |
+| `User Profile Settings` | flatcase | Normalize | `userprofilesettings` |
+| `Crème brûlée` | camelCase | Normalize | `crèmeBrûlée` |
+| `hello & goodbye` | Title Case | Normalize | `Hello Goodbye` |
+
+## How Case Converter handles input
+
+### Available formats
+
+| Format | Example |
+|---|---|
+| camelCase | `helloWorld` |
+| PascalCase | `HelloWorld` |
+| snake_case | `hello_world` |
+| SCREAMING_SNAKE_CASE | `HELLO_WORLD` |
+| kebab-case | `hello-world` |
+| dot.case | `hello.world` |
+| path/case | `hello/world` |
+| Train-Case | `Hello-World` |
+| SCREAMING-KEBAB-CASE | `HELLO-WORLD` |
+| flatcase | `helloworld` |
+| Title Case | `Hello World` |
+| Sentence case | `Hello world` |
+| lowercase | `hello world` |
+| UPPERCASE | `HELLO WORLD` |
+
+### Acronyms
+
+Words made of consecutive uppercase letters are treated as acronyms; the converter does not try to recognize specific initialisms. Normalize converts them to ordinary word casing, such as `XML` to `Xml` in PascalCase. Preserve keeps them uppercase in camelCase, PascalCase, snake_case, Train-Case, Title Case, and Sentence case. Formats that require uniform lowercase or uppercase follow that format, so acronym mode does not change kebab-case, dot.case, path/case, flatcase, lowercase, SCREAMING_SNAKE_CASE, SCREAMING-KEBAB-CASE, or UPPERCASE.
+
+### Additional naming styles
+
+dot.case separates lowercase words with periods, which suits configuration keys, translation identifiers, and property paths. path/case uses forward slashes for route segments and hierarchical identifiers. Train-Case capitalizes each word and joins them with hyphens. SCREAMING-KEBAB-CASE is the uppercase hyphenated equivalent of kebab-case. flatcase joins lowercase words without separators for compact identifiers.
+
+### Lines and whitespace
+
+Each line independently is the default. It converts each line separately and retains blank lines, line order, and the original LF or CRLF line breaks. Combined replaces line breaks with word boundaries and converts the input as one value. A standalone carriage return is also recognized as a line break.
+
+### Numbers, punctuation, and Unicode
+
+Transitions between letters and numbers create word boundaries, so `version2Update` becomes three words. Consecutive digits stay together. Spaces, hyphens, underscores, punctuation, symbols, and emoji separate words; they are not copied into the result. Repeated, leading, and trailing separators do not create empty words. Empty or punctuation-only input produces an empty result.
+
+Unicode letters and numbers are supported. Input is normalized to NFC, accents are preserved, and no transliteration is performed. Case conversion follows JavaScript's Unicode casing behavior; characters without upper/lowercase forms remain unchanged.
+
+## Frequently Asked Questions
+
+### What is the difference between camelCase and PascalCase?
+
+camelCase starts with a lowercase word and capitalizes later words. PascalCase capitalizes every word.
+
+### What happens to punctuation and emoji?
+
+They are treated as boundaries between words and are omitted from the converted result.
+
+### Are blank lines preserved?
+
+Yes, in the default Each line independently mode. Choose Combine all lines to convert across line breaks instead.
+
+### Does the converter transliterate accented text?
+
+No. Accents are retained, and text is normalized to NFC rather than stripped or transliterated.

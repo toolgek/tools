@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const fixture = mkdtempSync(path.join(repo, '.repository-validation-test-'));
 const scripts = path.join(fixture, 'public', 'scripts');
 const script = path.join(scripts, 'validate-repository.mjs');

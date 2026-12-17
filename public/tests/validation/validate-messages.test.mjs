@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const fixture = mkdtempSync(path.join(repo, '.messages-validation-test-'));
 const script = path.join(fixture, 'public', 'scripts', 'validate-messages.mjs');
 const schema = path.join(fixture, 'public', 'spec', 'v2', 'messages', 'schema.json');

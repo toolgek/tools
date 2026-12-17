@@ -39,7 +39,8 @@ test("public run uses documented defaults and supports every manifest format", (
 });
 
 test("manifest selectors map to options consumed by the public entry point", () => {
-  const selectors = manifest.ui.actions.filter(({ component }) => component === "selector");
+  const selectors = manifest.ui.actions.filter(({ component }) =>
+    component === "selector" || component === "search-selector");
   assert.deepEqual(selectors.map(({ id }) => id), ["format", "acronymMode", "lineMode"]);
 
   const acronymSelector = selectors.find(({ id }) => id === "acronymMode");

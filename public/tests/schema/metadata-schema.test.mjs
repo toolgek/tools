@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const readJson = (...parts) => JSON.parse(readFileSync(path.join(root, ...parts), 'utf8'));
 const validate = new Ajv2020({ allErrors: true, strict: true }).compile(
   readJson('public', 'spec', 'v2', 'metadata', 'schema.json'),
@@ -13,7 +13,7 @@ const validate = new Ajv2020({ allErrors: true, strict: true }).compile(
 const example = readJson('text', 'slugify', 'metadata', 'en.json');
 
 test('accepts metadata for all locales of the existing example tools', () => {
-  for (const [domain, tool] of [['text', 'slugify'], ['text', 'camel-case']]) {
+  for (const [domain, tool] of [['text', 'slugify'], ['text', 'case-converter']]) {
     const manifest = readJson(domain, tool, 'manifest.json');
     for (const { metadata } of Object.values(manifest.resources.localization.locales)) {
       const value = readJson(domain, tool, metadata);

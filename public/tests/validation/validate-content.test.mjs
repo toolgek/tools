@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const fixture = mkdtempSync(path.join(repo, '.content-validation-test-'));
 const script = path.join(fixture, 'public', 'scripts', 'validate-content.mjs');
 mkdirSync(path.join(path.dirname(script), 'lib'), { recursive: true });

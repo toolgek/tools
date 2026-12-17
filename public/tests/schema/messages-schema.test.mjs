@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const readJson = (...parts) => JSON.parse(readFileSync(path.join(root, ...parts), 'utf8'));
 const validate = new Ajv2020({ allErrors: true, strict: true }).compile(
   readJson('public', 'spec', 'v2', 'messages', 'schema.json'),
@@ -25,7 +25,7 @@ test('requires the blank template to be populated before validation', () => {
 });
 
 test('accepts all locales of the existing example tools', () => {
-  for (const [domain, tool] of [['text', 'slugify'], ['text', 'camel-case'], ['math', 'number-base']]) {
+  for (const [domain, tool] of [['text', 'slugify'], ['text', 'case-converter'], ['math', 'number-base']]) {
     const manifest = readJson(domain, tool, 'manifest.json');
     for (const { messages } of Object.values(manifest.resources.localization.locales)) {
       const value = readJson(domain, tool, messages);

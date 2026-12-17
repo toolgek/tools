@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 
-const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const fixture = mkdtempSync(path.join(repo, '.manifest-validation-test-'));
 const script = path.join(fixture, 'public', 'scripts', 'validate-manifest.mjs');
 mkdirSync(path.dirname(script), { recursive: true });
